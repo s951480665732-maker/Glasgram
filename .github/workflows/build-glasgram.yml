@@ -15,7 +15,7 @@ on:
       create_release:
         description: "Publish APK to GitHub Releases"
         required: false
-        default: false
+        default: true
         type: boolean
   push:
     tags:
