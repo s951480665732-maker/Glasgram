@@ -160,8 +160,14 @@ def patch_upstream_hooks(target: Path) -> None:
     if app_loader.exists():
         patch_file(
             app_loader,
+            "package org.telegram.messenger;",
+            "package org.telegram.messenger;\n\nimport app.glasgram.GlasgramInit;",
+            "GlasgramInit import",
+        )
+        patch_file(
+            app_loader,
             "        MediaController.getInstance();",
-            "        app.glasgram.GlasgramInit.init();\n        MediaController.getInstance();",
+            "        GlasgramInit.init();\n        MediaController.getInstance();",
             "GlasgramInit.init()",
         )
 
