@@ -83,15 +83,91 @@ jobs:
           yes | sdkmanager --licenses >/dev/null 2>&1 || true
           sdkmanager "platforms;android-37" || echo "::notice::platforms;android-37 not yet listed in default channel; Gradle will resolve or warn during build."
 
+      - name: Resolve build flavor
+        run: |
+          FLAVOR="${{ github.event.inputs.flavor || 'fullArm64Debug' }}"
+          echo "BUILD_FLAVOR=$FLAVOR" >> "$GITHUB_ENV"
+          echo "GRADLE_TASK=:TMessagesProj:assemble${FLAVOR^}" >> "$GITHUB_ENV"
+
+      - name: Install and configure ccache
+        run: |
+          if ! command -v ccache >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ccache
+          fi
+          CCACHE_BIN="$(command -v ccache)"
+          echo "CCACHE_BIN=$CCACHE_BIN" >> "$GITHUB_ENV"
+          echo "CCACHE_DIR=$HOME/.cache/ccache" >> "$GITHUB_ENV"
+          echo "CCACHE_MAXSIZE=2G" >> "$GITHUB_ENV"
+          echo "CCACHE_COMPRESS=1" >> "$GITHUB_ENV"
+          echo "CCACHE_COMPRESSLEVEL=6" >> "$GITHUB_ENV"
+          echo "CCACHE_BASEDIR=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+          echo "CCACHE_NOHASHDIR=1" >> "$GITHUB_ENV"
+          echo "CCACHE_SLOPPINESS=time_macros,include_file_mtime,include_file_ctime,pch_defines" >> "$GITHUB_ENV"
+          mkdir -p "$HOME/.cache/ccache"
+
+      - name: Restore ccache
+        id: ccache_restore
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-${{ env.EXTERAGRAM_COMMIT }}-${{ env.BUILD_FLAVOR }}-v1
+          restore-keys: |
+            ccache-${{ env.EXTERAGRAM_COMMIT }}-
+
+      - name: Cache pip packages (Chaquopy)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-py311-${{ env.EXTERAGRAM_COMMIT }}
+
+      - name: Restore clean exteraGram checkout
+        id: exteragram_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: exteragram
+          key: exteragram-clean-${{ env.EXTERAGRAM_COMMIT }}
+
       - name: Clone exteraGram 13.2.2 with shallow submodules
+        if: steps.exteragram_cache.outputs.cache-hit != 'true'
         run: |
           git clone --filter=blob:none --no-checkout "$EXTERAGRAM_REPO" exteragram
           git -C exteragram fetch --depth=1 origin "$EXTERAGRAM_COMMIT"
           git -C exteragram checkout "$EXTERAGRAM_COMMIT"
           git -C exteragram submodule update --init --recursive --depth=1
 
+      - name: Save clean exteraGram checkout cache
+        if: steps.exteragram_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: exteragram
+          key: exteragram-clean-${{ env.EXTERAGRAM_COMMIT }}
+
       - name: Apply Glasgram overlay & icons
         run: python3 glasgram/scripts/apply_glasgram_overlay.py exteragram
+
+      - name: Enable ccache in CMake (CI only)
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          p = Path("exteragram/TMessagesProj/build.gradle")
+          ccache_bin = os.environ["CCACHE_BIN"]
+          old = "arguments '-DANDROID_PLATFORM=android-23'"
+          new = (
+              "arguments '-DANDROID_PLATFORM=android-23', "
+              f"'-DCMAKE_C_COMPILER_LAUNCHER={ccache_bin}', "
+              f"'-DCMAKE_CXX_COMPILER_LAUNCHER={ccache_bin}'"
+          )
+          text = p.read_text(encoding="utf-8")
+          if "CMAKE_C_COMPILER_LAUNCHER" in text:
+              print("[skip] ccache already configured in build.gradle")
+          elif old in text:
+              p.write_text(text.replace(old, new, 1), encoding="utf-8")
+              print(f"[ok] Enabled ccache launcher ({ccache_bin}) in build.gradle")
+          else:
+              print("[warn] CMake arguments anchor not found in build.gradle — building without ccache")
+          PY
 
       - name: Configure API_KEYS and signing keystore
         env:
@@ -140,11 +216,18 @@ jobs:
       - name: Build APK with Gradle
         working-directory: exteragram
         run: |
-          FLAVOR="${{ github.event.inputs.flavor || 'fullArm64Debug' }}"
-          TASK=":TMessagesProj:assemble${FLAVOR^}"
-          echo "Running ./gradlew $TASK"
+          ccache -z || true
+          echo "Running ./gradlew $GRADLE_TASK"
           chmod +x gradlew
-          ./gradlew "$TASK" --stacktrace
+          ./gradlew "$GRADLE_TASK" --stacktrace
+          ccache -s || true
+
+      - name: Save ccache
+        if: always() && steps.ccache_restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/ccache
+          key: ccache-${{ env.EXTERAGRAM_COMMIT }}-${{ env.BUILD_FLAVOR }}-v1
 
       - name: Rename APKs with Glasgram branding
         run: |
@@ -152,7 +235,10 @@ jobs:
           find exteragram/TMessagesProj/build/outputs/apk -name "*.apk" -print -exec cp {} dist/ \;
           for f in dist/*.apk; do
             base=$(basename "$f")
-            mv "$f" "dist/${base/exteraGram/Glasgram}"
+            target="dist/${base/exteraGram/Glasgram}"
+            if [ "$f" != "$target" ]; then
+              mv "$f" "$target"
+            fi
           done
           FLAVOR="${{ github.event.inputs.flavor || 'fullArm64Debug' }}"
           (cd dist && zip -9 "Glasgram-${FLAVOR}-apk.zip" *.apk)
