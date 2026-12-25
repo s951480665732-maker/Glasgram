@@ -55,6 +55,12 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Export BUILD_PYTHON path
+        run: |
+          PY311="$(command -v python3.11 || command -v python)"
+          echo "BUILD_PYTHON=$PY311" >> "$GITHUB_ENV"
+          "$PY311" --version
+
       - name: Check required Telegram API secrets
         id: check_secrets
         env:
@@ -67,10 +73,15 @@ jobs:
           fi
           echo "ok=true" >> "$GITHUB_OUTPUT"
 
-      - name: Install Android SDK 36 & NDK 29
+      - name: Install Android SDK 36/37 & NDK 29
         uses: android-actions/setup-android@v3
         with:
           packages: "platform-tools platforms;android-36 build-tools;36.0.0 ndk;29.0.14206865 cmake;4.0.2"
+
+      - name: Try installing Android SDK 37 if available
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-37" || echo "::notice::platforms;android-37 not yet listed in default channel; Gradle will resolve or warn during build."
 
       - name: Clone exteraGram 13.2.2 with shallow submodules
         run: |
