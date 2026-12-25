@@ -152,7 +152,10 @@ jobs:
           find exteragram/TMessagesProj/build/outputs/apk -name "*.apk" -print -exec cp {} dist/ \;
           for f in dist/*.apk; do
             base=$(basename "$f")
-            mv "$f" "dist/${base/exteraGram/Glasgram}"
+            target="dist/${base/exteraGram/Glasgram}"
+            if [ "$f" != "$target" ]; then
+              mv "$f" "$target"
+            fi
           done
           FLAVOR="${{ github.event.inputs.flavor || 'fullArm64Debug' }}"
           (cd dist && zip -9 "Glasgram-${FLAVOR}-apk.zip" *.apk)
