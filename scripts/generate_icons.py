@@ -23,7 +23,7 @@ W = SIZE * SS
 
 AERO_PALETTES = {
     "aero_red":    {"bg1": (255, 224, 218), "bg2": (255, 165, 150), "fg1": (255, 92, 66),  "fg2": (208, 18, 18),  "rim": (235, 240, 245), "frame_dark": (148, 158, 168)},
-    "aero_navy":   {"bg1": (74, 96, 118),   "bg2": (22, 34, 48),    "fg1": (36, 98, 134),  "fg2": (8, 36, 62),    "rim": (96, 108, 120),  "frame_dark": (34, 40, 48)},
+    "aero_navy":   {"bg1": (214, 238, 255), "bg2": (132, 198, 255), "fg1": (44, 156, 255), "fg2": (0, 72, 198),   "rim": (235, 242, 248), "frame_dark": (146, 158, 172)},
     "aero_green":  {"bg1": (226, 250, 220), "bg2": (162, 228, 156), "fg1": (78, 214, 70),  "fg2": (10, 138, 18),  "rim": (235, 240, 245), "frame_dark": (148, 158, 168)},
     "aero_yellow": {"bg1": (255, 250, 214), "bg2": (255, 222, 122), "fg1": (255, 224, 54), "fg2": (228, 148, 0),  "rim": (238, 242, 246), "frame_dark": (154, 160, 168)},
     "aero_pink":   {"bg1": (255, 228, 242), "bg2": (255, 174, 216), "fg1": (255, 120, 186),"fg2": (218, 38, 118), "rim": (238, 240, 246), "frame_dark": (154, 158, 168)},
@@ -330,7 +330,8 @@ def render_showcase(rendered):
         y = 142 + row * 156
         ic = rendered[name].resize((124, 124), Image.Resampling.LANCZOS)
         canvas.alpha_composite(ic, (x, y))
-        d.text((x + 62, y + 128), name.replace("aero_", "").title(), fill=(16, 44, 66), anchor="mt", font=font_lbl)
+        label_text = "Blue" if name == "aero_navy" else name.replace("aero_", "").title()
+        d.text((x + 62, y + 128), label_text, fill=(16, 44, 66), anchor="mt", font=font_lbl)
 
     # Right column: Liquid Glass 3 (4)
     d.text((700, 102), "Liquid Glass 3 (4 frosted icons)", fill=(16, 56, 78), font=font_sub)

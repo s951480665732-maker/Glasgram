@@ -35,7 +35,7 @@ object GlasgramIconCatalog {
     val ALL_ICONS: List<IconEntry> = listOf(
         // Frutiger Aero (8 icons)
         IconEntry("aero_red", GlasgramStyle.FRUTIGER_AERO, "Красный", "glasgram_icon_aero_red", "org.telegram.messenger.GlasgramAeroRedAlias", 0xFFE53935.toInt()),
-        IconEntry("aero_navy", GlasgramStyle.FRUTIGER_AERO, "Тёмно-синий", "glasgram_icon_aero_navy", "org.telegram.messenger.GlasgramAeroNavyAlias", 0xFF14425E.toInt(), isDark = true),
+        IconEntry("aero_navy", GlasgramStyle.FRUTIGER_AERO, "Синий", "glasgram_icon_aero_navy", "org.telegram.messenger.GlasgramAeroNavyAlias", 0xFF0A66D6.toInt(), isDark = false),
         IconEntry("aero_green", GlasgramStyle.FRUTIGER_AERO, "Зелёный", "glasgram_icon_aero_green", "org.telegram.messenger.GlasgramAeroGreenAlias", 0xFF28A728.toInt()),
         IconEntry("aero_yellow", GlasgramStyle.FRUTIGER_AERO, "Жёлтый", "glasgram_icon_aero_yellow", "org.telegram.messenger.GlasgramAeroYellowAlias", 0xFFF4B400.toInt()),
         IconEntry("aero_pink", GlasgramStyle.FRUTIGER_AERO, "Розовый", "glasgram_icon_aero_pink", "org.telegram.messenger.GlasgramAeroPinkAlias", 0xFFEC407A.toInt()),
