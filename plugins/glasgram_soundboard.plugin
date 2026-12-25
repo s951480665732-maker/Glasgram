@@ -1,0 +1,50 @@
+from base_plugin import BasePlugin, HookResult, HookStrategy
+from ui.settings import Header, Selector, Switch
+
+__id__ = "glasgram_soundboard"
+__name__ = "Glasgram Soundboard"
+__description__ = "Панель звуков для голосовых сообщений (ГС) и пресеты изменения голоса."
+__author__ = "Glasgram"
+__version__ = "1.0.0"
+__icon__ = "exteraPlugins/1"
+__app_version__ = ">=13.2.1"
+__sdk_version__ = ">=1.4.6.4"
+
+FX_PRESETS = [
+    "Обычный 🎤",
+    "Бурундук 🐿️",
+    "Бас / Демон 👹",
+    "Робот 🤖",
+    "Эхо / Зал 🌌",
+    "Рация 📻",
+]
+
+SOUNDS = ["Бум! 💥", "Горн 📣", "Динь! 🔔", "Брух 🗿", "Свист 💨", "Апгрейд ✨", "Фейл 🎺", "Aero Chime 💧"]
+
+
+class GlasgramSoundboardPlugin(BasePlugin):
+    def on_plugin_load(self):
+        self.add_on_send_message_hook()
+        self.log("Glasgram Soundboard plugin loaded")
+
+    def create_settings(self):
+        return [
+            Header(text="Панель звуков для ГС"),
+            Switch(key="enabled", text="Показывать кнопку панели в чате", default=True),
+            Selector(key="voice_fx", text="Пресет голоса", default=0, items=FX_PRESETS),
+        ]
+
+    def on_send_message_hook(self, account, params):
+        message = getattr(params, "message", None)
+        if not isinstance(message, str):
+            return HookResult()
+        if message.strip().lower() == ".sounds":
+            fx_idx = int(self.get_setting("voice_fx", 0))
+            preset = FX_PRESETS[max(0, min(fx_idx, len(FX_PRESETS) - 1))]
+            params.message = (
+                f"🔊 Glasgram Soundboard\n"
+                f"Эффект голоса: {preset}\n"
+                f"Доступные звуки: {', '.join(SOUNDS)}"
+            )
+            return HookResult(strategy=HookStrategy.MODIFY, params=params)
+        return HookResult()

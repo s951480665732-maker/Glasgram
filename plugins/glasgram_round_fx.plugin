@@ -1,0 +1,60 @@
+from base_plugin import BasePlugin, HookResult, HookStrategy
+from ui.settings import Header, Selector, Switch
+
+__id__ = "glasgram_round_fx"
+__name__ = "Glasgram Round FX"
+__description__ = "Быстрое управление эффектами на кружки: фильтры, формы, свечение и скорость."
+__author__ = "Glasgram"
+__version__ = "1.0.0"
+__icon__ = "exteraPlugins/1"
+__app_version__ = ">=13.2.1"
+__sdk_version__ = ">=1.4.6.4"
+
+FILTERS = [
+    ("none", "Без фильтра"),
+    ("aero_glass", "Frutiger Aero"),
+    ("neon_cyber", "Неон / Кибер"),
+    ("liquid_frost", "Жидкое стекло"),
+    ("vhs_retro", "VHS Ретро"),
+    ("noir_bw", "Ч/Б Нуар"),
+    ("warm_sunset", "Тёплый закат"),
+    ("sepia", "Сепия"),
+]
+
+SHAPES = [
+    ("circle", "Круг"),
+    ("squircle", "Сквиркл (Aero)"),
+    ("rounded_square", "Скруглённый квадрат"),
+    ("diamond", "Ромб"),
+    ("heart", "Сердце"),
+]
+
+
+class GlasgramRoundFxPlugin(BasePlugin):
+    def on_plugin_load(self):
+        self.add_on_send_message_hook()
+        self.log("Glasgram Round FX plugin loaded")
+
+    def create_settings(self):
+        return [
+            Header(text="Эффекты на кружки"),
+            Switch(key="enabled", text="Включить эффекты", default=True),
+            Selector(key="filter", text="Фильтр", default=1, items=[label for _, label in FILTERS]),
+            Selector(key="shape", text="Форма кружка", default=0, items=[label for _, label in SHAPES]),
+            Switch(key="glow_ring", text="Неоновая / глянцевая обводка", default=True),
+            Switch(key="mirror", text="Зеркалить фронтальную камеру", default=False),
+            Switch(key="vignette", text="Виньетка", default=False),
+        ]
+
+    def on_send_message_hook(self, account, params):
+        message = getattr(params, "message", None)
+        if not isinstance(message, str):
+            return HookResult()
+        if message.strip().lower() == ".roundfx":
+            f_idx = int(self.get_setting("filter", 1))
+            s_idx = int(self.get_setting("shape", 0))
+            f_label = FILTERS[max(0, min(f_idx, len(FILTERS) - 1))][1]
+            s_label = SHAPES[max(0, min(s_idx, len(SHAPES) - 1))][1]
+            params.message = f"🎥 Glasgram Кружки: фильтр «{f_label}», форма «{s_label}»"
+            return HookResult(strategy=HookStrategy.MODIFY, params=params)
+        return HookResult()

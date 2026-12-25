@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "project": "Glasgram",
+  "updated_at": "2026-12-25",
+  "default_badge_icon": "aero_navy",
+  "roles": {
+    "creator": {
+      "label": "Glasgram Creator",
+      "accent": "#0EA5E9",
+      "glow": true
+    },
+    "developer": {
+      "label": "Glasgram Developer",
+      "accent": "#8B5CF6",
+      "glow": true
+    },
+    "beta": {
+      "label": "Glasgram Beta",
+      "accent": "#10B981",
+      "glow": false
+    },
+    "user": {
+      "label": "Glasgram User",
+      "accent": "#38BDF8",
+      "glow": false
+    }
+  },
+  "users": [
+    {
+      "id": 0,
+      "role": "creator",
+      "badge_icon": "aero_navy",
+      "note": "Replace 0 with your real Telegram user ID (get it from @userinfobot)"
+    }
+  ],
+  "chats": []
+}

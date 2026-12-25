@@ -1,0 +1,39 @@
+from base_plugin import BasePlugin, HookResult, HookStrategy
+from ui.settings import Header, Switch
+
+__id__ = "glasgram_ghost_guard"
+__name__ = "Glasgram Ghost Guard"
+__description__ = "Быстрое управление режимом призрака, анти-удалением и историей правок."
+__author__ = "Glasgram"
+__version__ = "1.0.0"
+__icon__ = "exteraPlugins/1"
+__app_version__ = ">=13.2.1"
+__sdk_version__ = ">=1.4.6.4"
+
+
+class GlasgramGhostGuardPlugin(BasePlugin):
+    def on_plugin_load(self):
+        self.add_on_send_message_hook()
+        self.log("Glasgram Ghost Guard loaded")
+
+    def create_settings(self):
+        return [
+            Header(text="Приватность Glasgram"),
+            Switch(key="ghost", text="Режим призрака", default=False),
+            Switch(key="hide_read", text="Скрывать прочтение", default=True),
+            Switch(key="hide_typing", text="Скрывать «печатает...»", default=True),
+            Switch(key="anti_delete", text="Анти-удаление сообщений", default=True),
+            Switch(key="anti_edit", text="История редактирований", default=True),
+        ]
+
+    def on_send_message_hook(self, account, params):
+        message = getattr(params, "message", None)
+        if not isinstance(message, str):
+            return HookResult()
+        if message.strip().lower() == ".ghost":
+            enabled = not bool(self.get_setting("ghost", False))
+            self.set_setting("ghost", enabled)
+            state = "ВКЛ 👻" if enabled else "ВЫКЛ"
+            params.message = f"Glasgram Ghost Mode: {state}"
+            return HookResult(strategy=HookStrategy.MODIFY, params=params)
+        return HookResult()

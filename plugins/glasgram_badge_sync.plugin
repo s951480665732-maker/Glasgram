@@ -1,0 +1,44 @@
+import json
+import urllib.request
+from base_plugin import BasePlugin, HookResult, HookStrategy
+from ui.settings import Header, Input, Switch
+
+__id__ = "glasgram_badge_sync"
+__name__ = "Glasgram Badge Sync"
+__description__ = "Синхронизация и проверка реестра бейджей Glasgram (badges/users.json на GitHub)."
+__author__ = "Glasgram"
+__version__ = "1.0.0"
+__icon__ = "exteraPlugins/1"
+__app_version__ = ">=13.2.1"
+__sdk_version__ = ">=1.4.6.4"
+
+DEFAULT_URL = "https://raw.githubusercontent.com/s951480665732-maker/Glasgram/main/badges/users.json"
+
+
+class GlasgramBadgeSyncPlugin(BasePlugin):
+    def on_plugin_load(self):
+        self.add_on_send_message_hook()
+        self.log("Glasgram Badge Sync loaded")
+
+    def create_settings(self):
+        return [
+            Header(text="Бейджи Glasgram (GitHub JSON)"),
+            Switch(key="enabled", text="Показывать бейджи Glasgram", default=True),
+            Input(key="url", text="URL реестра users.json", default=DEFAULT_URL),
+        ]
+
+    def on_send_message_hook(self, account, params):
+        message = getattr(params, "message", None)
+        if not isinstance(message, str):
+            return HookResult()
+        if message.strip().lower() == ".gbadges":
+            url = self.get_setting("url", DEFAULT_URL) or DEFAULT_URL
+            try:
+                with urllib.request.urlopen(url, timeout=6) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                count = len(data.get("users", []))
+                params.message = f"💧 Glasgram Badge Registry: {count} пользователей (v{data.get('schema_version', 1)})"
+            except Exception as exc:
+                params.message = f"⚠️ Не удалось загрузить users.json: {exc}"
+            return HookResult(strategy=HookStrategy.MODIFY, params=params)
+        return HookResult()

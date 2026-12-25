@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="GlasgramAppName">Glasgram</string>
+    <string name="GlasgramSettingsTitle">Glasgram Settings</string>
+    <string name="GlasgramStyleTitle">Interface Style</string>
+    <string name="GlasgramStyleAero">Frutiger Aero</string>
+    <string name="GlasgramStyleLG3">Liquid Glass 3</string>
+    <string name="GlasgramStyleMD3">Material Design 3</string>
+    <string name="GlasgramChooseIcon">Choose an icon.</string>
+    <string name="GlasgramRoundEffects">Video Message Effects</string>
+    <string name="GlasgramSoundboard">Voice Soundboard &amp; FX</string>
+    <string name="GlasgramPrivacy">Privacy &amp; Anti-Delete</string>
+    <string name="GlasgramBadges">Glasgram User Badges</string>
+    <string name="GlasgramAbout">About Glasgram</string>
+    <string name="GlasgramAttribution">Based on exteraGram (https://github.com/exteraSquad/exteraGram)</string>
+</resources>

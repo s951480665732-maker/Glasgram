@@ -1,0 +1,84 @@
+from base_plugin import BasePlugin, HookResult, HookStrategy
+from ui.settings import Header, Switch
+
+__id__ = "glasgram_text_tools"
+__name__ = "Glasgram Text Tools"
+__description__ = "Форматирование текста командами: .aero, .mock, .small, .vapor, .flip"
+__author__ = "Glasgram"
+__version__ = "1.0.0"
+__icon__ = "exteraPlugins/1"
+__app_version__ = ">=13.2.1"
+__sdk_version__ = ">=1.4.6.4"
+
+SMALL_CAPS = str.maketrans(
+    "abcdefghijklmnopqrstuvwxyz",
+    "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴘǫʀꜱᴛᴜᴠᴡxʏᴢ",
+)
+
+UPSIDE_DOWN = str.maketrans(
+    "abcdefghijklmnopqrstuvwxyz",
+    "ɐqɔpǝɟƃɥᴉɾʞlɯuodbɹsʇnʌʍxʎz",
+)
+
+
+def to_mock(text: str) -> str:
+    out = []
+    upper = False
+    for ch in text:
+        if ch.isalpha():
+            out.append(ch.upper() if upper else ch.lower())
+            upper = not upper
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def to_vapor(text: str) -> str:
+    out = []
+    for ch in text:
+        if ch == " ":
+            out.append("  ")
+        elif 33 <= ord(ch) <= 126:
+            out.append(chr(ord(ch) + 0xFEE0))
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+class GlasgramTextToolsPlugin(BasePlugin):
+    def on_plugin_load(self):
+        self.add_on_send_message_hook()
+        self.log("Glasgram Text Tools loaded")
+
+    def create_settings(self):
+        return [
+            Header(text="Команды форматирования"),
+            Switch(key="enabled", text="Включить команды .aero/.mock/.small/.vapor/.flip", default=True),
+        ]
+
+    def on_send_message_hook(self, account, params):
+        if not self.get_setting("enabled", True):
+            return HookResult()
+        message = getattr(params, "message", None)
+        if not isinstance(message, str) or not message.startswith("."):
+            return HookResult()
+
+        parts = message.split(" ", 1)
+        if len(parts) != 2:
+            return HookResult()
+        cmd, body = parts[0].lower(), parts[1]
+
+        if cmd == ".aero":
+            params.message = f"°•. 🫧 {body} 🫧 .•°"
+        elif cmd == ".mock":
+            params.message = to_mock(body)
+        elif cmd == ".small":
+            params.message = body.lower().translate(SMALL_CAPS)
+        elif cmd == ".vapor":
+            params.message = to_vapor(body)
+        elif cmd == ".flip":
+            params.message = body.lower()[::-1].translate(UPSIDE_DOWN)
+        else:
+            return HookResult()
+
+        return HookResult(strategy=HookStrategy.MODIFY, params=params)

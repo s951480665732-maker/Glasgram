@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="GlasgramAppName">Glasgram</string>
+    <string name="GlasgramSettingsTitle">Налаштування Glasgram</string>
+    <string name="GlasgramStyleTitle">Стиль інтерфейсу</string>
+    <string name="GlasgramStyleAero">Frutiger Aero</string>
+    <string name="GlasgramStyleLG3">Рідке скло 3</string>
+    <string name="GlasgramStyleMD3">Material Design 3</string>
+    <string name="GlasgramChooseIcon">Оберіть значок.</string>
+    <string name="GlasgramRoundEffects">Ефекти на кружки</string>
+    <string name="GlasgramSoundboard">Панель звуків для ГС</string>
+    <string name="GlasgramPrivacy">Приватність та Анти-видалення</string>
+    <string name="GlasgramBadges">Бейджі користувачів Glasgram</string>
+    <string name="GlasgramAbout">Про Glasgram</string>
+    <string name="GlasgramAttribution">На базі exteraGram (https://github.com/exteraSquad/exteraGram)</string>
+</resources>
