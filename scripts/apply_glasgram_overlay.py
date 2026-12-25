@@ -19,6 +19,7 @@ BADGE_PNG = ROOT / "assets" / "branding" / "glasgram_badge.png"
 
 ICON_ALIASES = [
     # (folder, filename_stem, alias_class_name, label, enabled_by_default)
+    # Frutiger Aero (16)
     ("frutiger_aero", "aero_red", "org.telegram.messenger.GlasgramAeroRedAlias", "Glasgram", False),
     ("frutiger_aero", "aero_navy", "org.telegram.messenger.GlasgramAeroNavyAlias", "Glasgram", False),
     ("frutiger_aero", "aero_green", "org.telegram.messenger.GlasgramAeroGreenAlias", "Glasgram", False),
@@ -27,14 +28,48 @@ ICON_ALIASES = [
     ("frutiger_aero", "aero_purple", "org.telegram.messenger.GlasgramAeroPurpleAlias", "Glasgram", False),
     ("frutiger_aero", "aero_orange", "org.telegram.messenger.GlasgramAeroOrangeAlias", "Glasgram", False),
     ("frutiger_aero", "aero_teal", "org.telegram.messenger.GlasgramAeroTealAlias", "Glasgram", False),
+    ("frutiger_aero", "aero_cyan", "org.telegram.messenger.GlasgramAeroCyanAlias", "Glasgram", False),
+    ("frutiger_aero", "aero_lime", "org.telegram.messenger.GlasgramAeroLimeAlias", "Glasgram", False),
+    ("frutiger_aero", "aero_indigo", "org.telegram.messenger.GlasgramAeroIndigoAlias", "Glasgram", False),
+    ("frutiger_aero", "aero_magenta", "org.telegram.messenger.GlasgramAeroMagentaAlias", "Glasgram", False),
+    ("frutiger_aero", "aero_gold", "org.telegram.messenger.GlasgramAeroGoldAlias", "Glasgram", False),
+    ("frutiger_aero", "aero_coral", "org.telegram.messenger.GlasgramAeroCoralAlias", "Glasgram", False),
+    ("frutiger_aero", "aero_mint", "org.telegram.messenger.GlasgramAeroMintAlias", "Glasgram", False),
+    ("frutiger_aero", "aero_cobalt", "org.telegram.messenger.GlasgramAeroCobaltAlias", "Glasgram", False),
+    # Liquid Glass 3 (16)
     ("liquid_glass_3", "lg3_ice", "org.telegram.messenger.GlasgramLg3IceAlias", "Glasgram", False),
     ("liquid_glass_3", "lg3_obsidian", "org.telegram.messenger.GlasgramLg3ObsidianAlias", "Glasgram", False),
     ("liquid_glass_3", "lg3_aurora", "org.telegram.messenger.GlasgramLg3AuroraAlias", "Glasgram", False),
     ("liquid_glass_3", "lg3_prism", "org.telegram.messenger.GlasgramLg3PrismAlias", "Glasgram", False),
+    ("liquid_glass_3", "lg3_sunset", "org.telegram.messenger.GlasgramLg3SunsetAlias", "Glasgram", False),
+    ("liquid_glass_3", "lg3_mint", "org.telegram.messenger.GlasgramLg3MintAlias", "Glasgram", False),
+    ("liquid_glass_3", "lg3_rose", "org.telegram.messenger.GlasgramLg3RoseAlias", "Glasgram", False),
+    ("liquid_glass_3", "lg3_cobalt", "org.telegram.messenger.GlasgramLg3CobaltAlias", "Glasgram", False),
+    ("liquid_glass_3", "lg3_emerald", "org.telegram.messenger.GlasgramLg3EmeraldAlias", "Glasgram", False),
+    ("liquid_glass_3", "lg3_amber", "org.telegram.messenger.GlasgramLg3AmberAlias", "Glasgram", False),
+    ("liquid_glass_3", "lg3_violet", "org.telegram.messenger.GlasgramLg3VioletAlias", "Glasgram", False),
+    ("liquid_glass_3", "lg3_cyber", "org.telegram.messenger.GlasgramLg3CyberAlias", "Glasgram", False),
+    ("liquid_glass_3", "lg3_pearl", "org.telegram.messenger.GlasgramLg3PearlAlias", "Glasgram", False),
+    ("liquid_glass_3", "lg3_lagoon", "org.telegram.messenger.GlasgramLg3LagoonAlias", "Glasgram", False),
+    ("liquid_glass_3", "lg3_crimson", "org.telegram.messenger.GlasgramLg3CrimsonAlias", "Glasgram", False),
+    ("liquid_glass_3", "lg3_neon", "org.telegram.messenger.GlasgramLg3NeonAlias", "Glasgram", False),
+    # Material Design 3 (16)
     ("material_3", "md3_lavender", "org.telegram.messenger.GlasgramMd3LavenderAlias", "Glasgram", False),
     ("material_3", "md3_ocean", "org.telegram.messenger.GlasgramMd3OceanAlias", "Glasgram", False),
     ("material_3", "md3_sage", "org.telegram.messenger.GlasgramMd3SageAlias", "Glasgram", False),
     ("material_3", "md3_coral", "org.telegram.messenger.GlasgramMd3CoralAlias", "Glasgram", False),
+    ("material_3", "md3_amber", "org.telegram.messenger.GlasgramMd3AmberAlias", "Glasgram", False),
+    ("material_3", "md3_sky", "org.telegram.messenger.GlasgramMd3SkyAlias", "Glasgram", False),
+    ("material_3", "md3_rose", "org.telegram.messenger.GlasgramMd3RoseAlias", "Glasgram", False),
+    ("material_3", "md3_mint", "org.telegram.messenger.GlasgramMd3MintAlias", "Glasgram", False),
+    ("material_3", "md3_indigo", "org.telegram.messenger.GlasgramMd3IndigoAlias", "Glasgram", False),
+    ("material_3", "md3_terracotta", "org.telegram.messenger.GlasgramMd3TerracottaAlias", "Glasgram", False),
+    ("material_3", "md3_teal", "org.telegram.messenger.GlasgramMd3TealAlias", "Glasgram", False),
+    ("material_3", "md3_plum", "org.telegram.messenger.GlasgramMd3PlumAlias", "Glasgram", False),
+    ("material_3", "md3_lime", "org.telegram.messenger.GlasgramMd3LimeAlias", "Glasgram", False),
+    ("material_3", "md3_berry", "org.telegram.messenger.GlasgramMd3BerryAlias", "Glasgram", False),
+    ("material_3", "md3_gold", "org.telegram.messenger.GlasgramMd3GoldAlias", "Glasgram", False),
+    ("material_3", "md3_cobalt", "org.telegram.messenger.GlasgramMd3CobaltAlias", "Glasgram", False),
 ]
 
 
@@ -176,6 +211,16 @@ def patch_upstream_hooks(target: Path) -> None:
             "                        nameString = AndroidUtilities.escape(UserObject.getUserName(user));",
             "                        nameString = app.glasgram.badges.GlasgramBadgeDrawable.decorateUserName(getContext(), user.id, AndroidUtilities.escape(UserObject.getUserName(user)));",
             "GlasgramBadgeDrawable.decorateUserName()",
+        )
+
+    # 5. AvatarDrawable.java -> Glasgram glossy bevel / frosted rim / MD3 ring on placeholder avatars
+    avatar_drawable = target / "TMessagesProj" / "src" / "main" / "java" / "org" / "telegram" / "ui" / "Components" / "AvatarDrawable.java"
+    if avatar_drawable.exists():
+        patch_file(
+            avatar_drawable,
+            "            if (rotate45Background) {\n                canvas.restore();\n            }\n        }",
+            "            if (rotate45Background) {\n                canvas.restore();\n            }\n            app.glasgram.theme.GlasgramAvatarStyle.drawAvatarOverlay(canvas, 0f, 0f, size, size);\n        }",
+            "GlasgramAvatarStyle.drawAvatarOverlay()",
         )
 
 

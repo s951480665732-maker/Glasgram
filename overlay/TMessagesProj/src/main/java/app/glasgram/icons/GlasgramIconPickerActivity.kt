@@ -43,6 +43,8 @@ class GlasgramIconPickerActivity : BaseFragment() {
     private lateinit var tabsRow: LinearLayout
     private lateinit var gridLayout: GridLayout
     private lateinit var okButton: TextView
+    private lateinit var setProfileAvatarButton: TextView
+    private var uploadingAvatar: Boolean = false
 
     override fun createView(context: Context): View {
         actionBar.setBackButtonImage(org.telegram.messenger.R.drawable.ic_ab_back)
@@ -71,19 +73,19 @@ class GlasgramIconPickerActivity : BaseFragment() {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
             gravity = Gravity.CENTER
         }
-        column.addView(titleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 14))
+        column.addView(titleView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 0f, 0f, 14f))
 
         tabsRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
         }
-        column.addView(tabsRow, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 20))
+        column.addView(tabsRow, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 0f, 0f, 20f))
 
         gridLayout = GridLayout(context).apply {
             alignmentMode = GridLayout.ALIGN_BOUNDS
             useDefaultMargins = false
         }
-        column.addView(gridLayout, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 0, 4, 0, 28))
+        column.addView(gridLayout, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 0f, 4f, 0f, 28f))
 
         okButton = TextView(context).apply {
             text = "OK"
@@ -95,18 +97,56 @@ class GlasgramIconPickerActivity : BaseFragment() {
                 GlasgramConfig.activeStyle = previewStyle
                 GlasgramConfig.setSelectedIconIdForStyle(previewStyle, entry.id)
                 GlasgramIconCatalog.applyLauncherIcon(entry)
+                if (GlasgramConfig.applyStyleToProfilePhoto) {
+                    GlasgramProfileAvatar.applyIconAsProfilePhoto(context, currentAccount, entry) { ok, message ->
+                        if (parentLayout != null) {
+                            val factory = BulletinFactory.of(this@GlasgramIconPickerActivity)
+                            if (ok) factory.createSuccessBulletin(message).show() else factory.createErrorBulletin(message).show()
+                        }
+                    }
+                }
                 NotificationCenter.getGlobalInstance()
                     .postNotificationName(NotificationCenter.needSetDayNightTheme)
+                val suffix = if (GlasgramConfig.applyStyleToProfilePhoto) " (ава профиля обновляется)" else ""
                 BulletinFactory.of(this@GlasgramIconPickerActivity)
-                    .createSuccessBulletin("Стиль ${previewStyle.displayName} и значок «${entry.title}» применены")
+                    .createSuccessBulletin("Стиль ${previewStyle.displayName} и значок «${entry.title}» применены$suffix")
                     .show()
                 finishFragment()
             }
         }
         column.addView(okButton, LayoutHelper.createLinear(180, 48, Gravity.CENTER_HORIZONTAL))
 
+        setProfileAvatarButton = TextView(context).apply {
+            text = "Поставить на аву профиля"
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14f)
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+            gravity = Gravity.CENTER
+            setOnClickListener {
+                if (uploadingAvatar) return@setOnClickListener
+                val entry = GlasgramIconCatalog.findById(selectedIconId)
+                uploadingAvatar = true
+                text = "Загрузка..."
+                isEnabled = false
+                GlasgramProfileAvatar.applyIconAsProfilePhoto(context, currentAccount, entry) { ok, message ->
+                    uploadingAvatar = false
+                    text = "Поставить на аву профиля"
+                    isEnabled = true
+                    if (ok) {
+                        BulletinFactory.of(this@GlasgramIconPickerActivity)
+                            .createSuccessBulletin(message)
+                            .show()
+                    } else {
+                        BulletinFactory.of(this@GlasgramIconPickerActivity)
+                            .createErrorBulletin(message)
+                            .show()
+                    }
+                }
+            }
+        }
+        column.addView(setProfileAvatarButton, LayoutHelper.createLinear(260, 42, Gravity.CENTER_HORIZONTAL, 0f, 12f, 0f, 0f))
+
         scroll.addView(column, LayoutHelper.createScroll(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL))
-        rootContainer.addView(scroll, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT))
+        rootContainer.addView(scroll, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat()))
 
         render()
         fragmentView = rootContainer
@@ -122,6 +162,9 @@ class GlasgramIconPickerActivity : BaseFragment() {
         okButton.setTextColor(
             if (previewStyle == GlasgramStyle.MATERIAL_3) Color.WHITE else previewStyle.textPrimaryColor,
         )
+
+        setProfileAvatarButton.background = GlasgramDrawableFactory.createCard(previewStyle, selected = false)
+        setProfileAvatarButton.setTextColor(previewStyle.textPrimaryColor)
 
         // Style tabs
         tabsRow.removeAllViews()
@@ -148,18 +191,18 @@ class GlasgramIconPickerActivity : BaseFragment() {
             tabsRow.addView(tab, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, 4f, 0f, 4f, 0f))
         }
 
-        // Icon grid
+        // Icon grid (4x4 for 16 icons per style)
         val icons = GlasgramIconCatalog.iconsForStyle(previewStyle)
         gridLayout.removeAllViews()
-        gridLayout.columnCount = if (previewStyle == GlasgramStyle.FRUTIGER_AERO) 4 else 2
+        gridLayout.columnCount = 4
 
-        val tileSizeDp = if (previewStyle == GlasgramStyle.FRUTIGER_AERO) 74 else 112
+        val tileSizeDp = 74
         for (entry in icons) {
             val isSelected = entry.id == selectedIconId
             val holder = LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(dp(6f), dp(6f), dp(6f), dp(6f))
+                setPadding(dp(5f), dp(5f), dp(5f), dp(5f))
             }
             val frame = FrameLayout(ctx).apply {
                 background = GlasgramDrawableFactory.createCard(previewStyle, selected = isSelected)
@@ -175,17 +218,17 @@ class GlasgramIconPickerActivity : BaseFragment() {
                     setBackgroundColor(entry.primaryColor)
                 }
             }
-            frame.addView(imageView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT))
+            frame.addView(imageView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT.toFloat()))
             holder.addView(frame, LayoutHelper.createLinear(tileSizeDp, tileSizeDp))
 
             val label = TextView(ctx).apply {
                 text = entry.title
-                setTextSize(TypedValue.COMPLEX_UNIT_DIP, 11f)
+                setTextSize(TypedValue.COMPLEX_UNIT_DIP, 10f)
                 setTextColor(previewStyle.textPrimaryColor)
                 typeface = if (isSelected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
                 gravity = Gravity.CENTER
             }
-            holder.addView(label, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, 0, 4, 0, 0))
+            holder.addView(label, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, 0f, 4f, 0f, 0f))
 
             holder.setOnClickListener {
                 selectedIconId = entry.id

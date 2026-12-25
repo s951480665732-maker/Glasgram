@@ -8,6 +8,7 @@ package app.glasgram.privacy
 import app.glasgram.GlasgramConfig
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
+import org.telegram.tgnet.tl.TL_account
 
 /**
  * Central Ghost Mode gatekeeper for outgoing Telegram TLRPC requests.
@@ -29,7 +30,7 @@ object GhostModeManager {
             is TLRPC.TL_messages_setEncryptedTyping,
             -> GlasgramConfig.ghostHideTyping
 
-            is TLRPC.TL_account_updateStatus -> GlasgramConfig.ghostHideOnline
+            is TL_account.updateStatus -> GlasgramConfig.ghostHideOnline
 
             else -> {
                 val name = request.javaClass.simpleName

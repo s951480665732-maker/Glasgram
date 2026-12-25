@@ -23,9 +23,21 @@ EXPECTED_ICONS = {
     "frutiger_aero": [
         "aero_red", "aero_navy", "aero_green", "aero_yellow",
         "aero_pink", "aero_purple", "aero_orange", "aero_teal",
+        "aero_cyan", "aero_lime", "aero_indigo", "aero_magenta",
+        "aero_gold", "aero_coral", "aero_mint", "aero_cobalt",
     ],
-    "liquid_glass_3": ["lg3_ice", "lg3_obsidian", "lg3_aurora", "lg3_prism"],
-    "material_3": ["md3_lavender", "md3_ocean", "md3_sage", "md3_coral"],
+    "liquid_glass_3": [
+        "lg3_ice", "lg3_obsidian", "lg3_aurora", "lg3_prism",
+        "lg3_sunset", "lg3_mint", "lg3_rose", "lg3_cobalt",
+        "lg3_emerald", "lg3_amber", "lg3_violet", "lg3_cyber",
+        "lg3_pearl", "lg3_lagoon", "lg3_crimson", "lg3_neon",
+    ],
+    "material_3": [
+        "md3_lavender", "md3_ocean", "md3_sage", "md3_coral",
+        "md3_amber", "md3_sky", "md3_rose", "md3_mint",
+        "md3_indigo", "md3_terracotta", "md3_teal", "md3_plum",
+        "md3_lime", "md3_berry", "md3_gold", "md3_cobalt",
+    ],
 }
 
 ALL_ICON_IDS = {stem for stems in EXPECTED_ICONS.values() for stem in stems}

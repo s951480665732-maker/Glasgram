@@ -83,6 +83,10 @@ object GlasgramConfig {
         get() = getBool("apply_style_to_launcher", true)
         set(value) = putBool("apply_style_to_launcher", value)
 
+    var applyStyleToProfilePhoto: Boolean
+        get() = getBool("apply_style_to_profile_photo", false)
+        set(value) = putBool("apply_style_to_profile_photo", value)
+
     var styleIntensity: Float
         get() = getFloat("style_intensity", 1.0f).coerceIn(0.2f, 1.0f)
         set(value) = putFloat("style_intensity", value.coerceIn(0.2f, 1.0f))

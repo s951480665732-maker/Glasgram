@@ -32,6 +32,7 @@ class GlasgramPreferencesActivity : BasePreferencesActivity() {
         ICON_PICKER,
         APPLY_AVATAR_STYLE,
         APPLY_LAUNCHER_ICON,
+        APPLY_PROFILE_AVATAR,
         ROUND_EFFECTS,
         VOICE_SOUNDBOARD,
         PRIVACY_GHOST,
@@ -56,6 +57,7 @@ class GlasgramPreferencesActivity : BasePreferencesActivity() {
         items.add(uButton(Item.ICON_PICKER, "Выберите значок / аватар", R.drawable.msg_photos, value = currentIcon.title))
         items.add(uCheck(Item.APPLY_AVATAR_STYLE, "Стиль рамок на аватарках", GlasgramConfig.applyStyleToAvatars, subtext = "Frutiger Aero, Жидкое стекло 3 или MD3"))
         items.add(uCheck(Item.APPLY_LAUNCHER_ICON, "Менять иконку приложения", GlasgramConfig.applyStyleToLauncherIcon))
+        items.add(uCheck(Item.APPLY_PROFILE_AVATAR, "Ставить значок на аву профиля", GlasgramConfig.applyStyleToProfilePhoto, subtext = "При нажатии OK в выборе значка обновлять фото профиля"))
         items.add(UItem.asShadow("В стиле Frutiger Aero доступны 8 глянцевых иконок, а в других стилях — свои наборы."))
 
         items.add(UItem.asHeader("Кружки и голосовые (ГС)"))
@@ -99,6 +101,10 @@ class GlasgramPreferencesActivity : BasePreferencesActivity() {
             }
             Item.APPLY_LAUNCHER_ICON -> {
                 GlasgramConfig.applyStyleToLauncherIcon = !GlasgramConfig.applyStyleToLauncherIcon
+                listView.adapter?.update(true)
+            }
+            Item.APPLY_PROFILE_AVATAR -> {
+                GlasgramConfig.applyStyleToProfilePhoto = !GlasgramConfig.applyStyleToProfilePhoto
                 listView.adapter?.update(true)
             }
             Item.ROUND_EFFECTS -> presentFragment(GlasgramRoundEffectsActivity())

@@ -8,11 +8,11 @@
 
 ## ✨ Что внутри
 
-### 1. Три стиля интерфейса и 16 иконок / аватарок
-- **Frutiger Aero** — глянцевое стекло, градиенты aqua/mint, фон в горошек, стеклянные кнопки и **8 глянцевых иконок** (Red, Navy, Green, Yellow, Pink, Purple, Orange, Teal), вдохновлённых экраном выбора значка Nintendo 3DS / Wii U (`assets/branding/glasgram_reference.png`).
-- **Жидкое стекло 3 (Liquid Glass 3)** — полупрозрачные линзы, спекулярные границы и **4 frosted-иконки** (Ice, Obsidian, Aurora, Prism).
-- **Material Design 3 (MD3)** — чистые тональные поверхности и **4 выразительные иконки** (Lavender, Ocean, Sage, Coral).
-- Выбор стиля применяется и к **иконке приложения** (16 `activity-alias`), и к **рамкам/бликам аватарок внутри чата**.
+### 1. Три стиля интерфейса и 48 иконок / аватарок
+- **Frutiger Aero** — глянцевое стекло, градиенты aqua/mint, фон в горошек, стеклянные кнопки и **16 глянцевых иконок** (Red, Blue, Green, Yellow, Pink, Purple, Orange, Teal, Cyan, Lime, Indigo, Magenta, Gold, Coral, Mint, Cobalt), вдохновлённых экраном выбора значка Nintendo 3DS / Wii U (`assets/branding/glasgram_reference.png`).
+- **Жидкое стекло 3 (Liquid Glass 3)** — полупрозрачные линзы, спекулярные границы и **16 frosted-иконок** (Ice, Obsidian, Aurora, Prism, Sunset, Mint, Rose, Cobalt, Emerald, Amber, Violet, Cyber, Pearl, Lagoon, Crimson, Neon).
+- **Material Design 3 (MD3)** — чистые тональные поверхности и **16 выразительных иконок** (Lavender, Ocean, Sage, Coral, Amber, Sky, Rose, Mint, Indigo, Terracotta, Teal, Plum, Lime, Berry, Gold, Cobalt).
+- Выбор стиля применяется к **иконке приложения** (48 `activity-alias`), к **аватарке профиля Telegram** (кнопка «Поставить на аву профиля» или автоприменение при нажатии OK), и к **рамкам/бликам аватарок внутри чата**.
 
 ### 2. Эффекты на кружки (видеосообщения)
 - 8 цветовых фильтров: `Frutiger Aero`, `Неон / Кибер`, `Жидкое стекло`, `VHS Ретро`, `Ч/Б Нуар`, `Тёплый закат`, `Сепия`.

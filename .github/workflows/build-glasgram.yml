@@ -154,6 +154,8 @@ jobs:
             base=$(basename "$f")
             mv "$f" "dist/${base/exteraGram/Glasgram}"
           done
+          FLAVOR="${{ github.event.inputs.flavor || 'fullArm64Debug' }}"
+          (cd dist && zip -9 "Glasgram-${FLAVOR}-apk.zip" *.apk)
           ls -lh dist/
 
       - name: Upload APK artifact
@@ -180,5 +182,7 @@ jobs:
         with:
           tag_name: ${{ steps.rel_tag.outputs.tag }}
           name: Glasgram ${{ steps.rel_tag.outputs.tag }}
-          files: dist/*.apk
+          files: |
+            dist/*.apk
+            dist/*.zip
           generate_release_notes: true

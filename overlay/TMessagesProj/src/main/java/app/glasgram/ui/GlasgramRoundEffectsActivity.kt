@@ -66,7 +66,7 @@ class GlasgramRoundEffectsActivity : BasePreferencesActivity() {
 
         items.add(UItem.asHeader("Скорость и режимы"))
         items.add(uButton(Item.SPEED, "Скорость воспроизведения", R.drawable.msg_speed, value = "${GlasgramConfig.roundVideoSpeed}x"))
-        items.add(uCheck(Item.BOOMERANG, "Режим бумеранга (пресет)", GlasgramConfig.roundVideoBoomerangHint, showDivider = false))
+        items.add(uCheck(Item.BOOMERANG, "Режим бумеранга (пресет)", GlasgramConfig.roundVideoBoomerangHint))
         items.add(UItem.asShadow())
     }
 

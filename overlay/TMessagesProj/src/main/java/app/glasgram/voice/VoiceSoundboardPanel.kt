@@ -36,7 +36,7 @@ class VoiceSoundboardPanel(context: Context) : LinearLayout(context) {
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(style.textPrimaryColor)
         }
-        addView(header, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 8))
+        addView(header, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 0f, 0f, 8f))
 
         // Voice FX horizontal pill strip
         val fxScroll = HorizontalScrollView(context).apply {
@@ -68,7 +68,7 @@ class VoiceSoundboardPanel(context: Context) : LinearLayout(context) {
             fxRow.addView(chip, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, 0f, 0f, 6f, 0f))
         }
         fxScroll.addView(fxRow)
-        addView(fxScroll, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 10))
+        addView(fxScroll, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0f, 0f, 0f, 10f))
 
         // Soundboard pad grid
         val grid = GridLayout(context).apply {
