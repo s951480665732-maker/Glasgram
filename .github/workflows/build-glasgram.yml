@@ -161,9 +161,22 @@ jobs:
           path: dist/*.apk
           retention-days: 30
 
+      - name: Compute release tag
+        if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.create_release == 'true'
+        id: rel_tag
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="v1.0.0-build.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.create_release == 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.rel_tag.outputs.tag }}
+          name: Glasgram ${{ steps.rel_tag.outputs.tag }}
           files: dist/*.apk
           generate_release_notes: true
