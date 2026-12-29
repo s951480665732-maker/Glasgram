@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Glasgram" />
+<meta name="theme-color" content="#0a66d6" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" type="image/png" href="/assets/icons/frutiger_aero/aero_blue.png" />
+<title>Glasgram — PC, Linux, ChromeOS &amp; iPhone</title>
+<style>
+  :root {
+    --bg1: #d9ffee;
+    --bg2: #5ad7f7;
+    --card: rgba(255, 255, 255, 0.78);
+    --card-strong: rgba(255, 255, 255, 0.92);
+    --stroke: rgba(255, 255, 255, 0.95);
+    --accent: #0a66d6;
+    --accent2: #22c55e;
+    --text: #0e2a3f;
+    --muted: #2c5b7a;
+    --radius: 18px;
+    --av-radius: 22%;
+    --blur: blur(12px);
+    --shadow: 0 12px 32px rgba(10, 50, 82, 0.16);
+    --gloss: linear-gradient(180deg, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.08) 52%, rgba(255,255,255,0) 53%);
+  }
+
+  body[data-style="liquid_glass_3"] {
+    --bg1: #0b1224;
+    --bg2: #1c3a63;
+    --card: rgba(255, 255, 255, 0.14);
+    --card-strong: rgba(255, 255, 255, 0.22);
+    --stroke: rgba(255, 255, 255, 0.45);
+    --accent: #7dd3fc;
+    --accent2: #a78bfa;
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+    --radius: 26px;
+    --av-radius: 34%;
+    --blur: blur(22px) saturate(140%);
+    --shadow: 0 18px 44px rgba(0, 0, 0, 0.38);
+  }
+
+  body[data-style="material_3"] {
+    --bg1: #f3edff;
+    --bg2: #e8def8;
+    --card: #ffffff;
+    --card-strong: #f7f2fa;
+    --stroke: #cac4d0;
+    --accent: #6750a4;
+    --accent2: #0061a4;
+    --text: #1d1b20;
+    --muted: #49454f;
+    --radius: 24px;
+    --av-radius: 50%;
+    --blur: none;
+    --shadow: 0 4px 16px rgba(29, 27, 32, 0.08);
+    --gloss: none;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%);
+    overflow: hidden;
+  }
+
+  body[data-style="frutiger_aero"]::before {
+    content: "";
+    position: fixed;
+    inset: 28% 0 0 0;
+    background-image: radial-gradient(rgba(255,255,255,0.45) 3px, transparent 3.4px);
+    background-size: 24px 24px;
+    mask-image: linear-gradient(180deg, transparent 0%, black 70%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 70%);
+    pointer-events: none;
+  }
+
+  body[data-style="liquid_glass_3"]::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 18% 20%, rgba(125,211,252,0.34), transparent 38%),
+      radial-gradient(circle at 82% 76%, rgba(167,139,250,0.30), transparent 42%);
+    pointer-events: none;
+  }
+
+  .shell {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .glass {
+    background: var(--card);
+    border: 1.5px solid var(--stroke);
+    border-radius: var(--radius);
+    backdrop-filter: var(--blur);
+    -webkit-backdrop-filter: var(--blur);
+    box-shadow: var(--shadow);
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 18px;
+  }
+
+  .brand img {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--av-radius);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+  }
+
+  .seg {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .btn {
+    border: 1.5px solid var(--stroke);
+    background: var(--gloss), var(--card-strong);
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.active {
+    background: var(--gloss), var(--accent);
+    color: #fff;
+    border-color: rgba(255,255,255,0.85);
+    box-shadow: 0 4px 14px rgba(10,102,214,0.28);
+  }
+  body[data-style="liquid_glass_3"] .btn.active { color: #081529; }
+
+  .stage-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+  }
+
+  /* Desktop 3-pane PC layout */
+  .app-frame {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: 270px 1fr 310px;
+    gap: 10px;
+    transition: all .22s ease;
+  }
+
+  /* iPhone frame mode */
+  .app-frame.iphone {
+    width: 390px;
+    max-width: 100%;
+    height: min(100%, 820px);
+    margin: auto;
+    grid-template-columns: 1fr;
+    border-radius: 46px;
+    border: 8px solid rgba(20, 26, 36, 0.88);
+    padding: 10px;
+    background: rgba(255,255,255,0.10);
+    box-shadow: 0 26px 64px rgba(0,0,0,0.34);
+    position: relative;
+  }
+  .app-frame.iphone .island {
+    display: flex;
+    width: 112px;
+    height: 28px;
+    border-radius: 999px;
+    background: #0d1117;
+    margin: 2px auto 8px auto;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 10px;
+  }
+  .app-frame.iphone .island::after {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #1e3a5f, #05070b);
+  }
+  .island { display: none; }
+  .app-frame.iphone .col-side,
+  .app-frame.iphone .col-right { display: none; }
+  .app-frame.iphone .col-main { display: flex; }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .col-head {
+    padding: 12px 14px;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(128,128,128,0.16);
+  }
+
+  .scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .chat-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: calc(var(--radius) - 6px);
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+  .chat-item.selected, .chat-item:hover {
+    background: var(--card-strong);
+    border-color: var(--stroke);
+  }
+
+  .avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: var(--av-radius);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    color: #fff;
+    flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.85);
+    box-shadow: inset 0 8px 12px rgba(255,255,255,0.34);
+    overflow: hidden;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+  .badge-mini {
+    width: 16px;
+    height: 16px;
+    border-radius: 5px;
+    vertical-align: middle;
+    margin-left: 4px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+
+  .muted { color: var(--muted); font-size: 12px; }
+
+  .bubble {
+    max-width: 82%;
+    padding: 10px 13px;
+    border-radius: 18px;
+    background: var(--card-strong);
+    border: 1px solid var(--stroke);
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+  .bubble.me {
+    align-self: flex-end;
+    background: var(--gloss), var(--accent);
+    color: #fff;
+  }
+  body[data-style="liquid_glass_3"] .bubble.me { color: #061428; }
+
+  .composer {
+    display: flex;
+    gap: 8px;
+    padding: 10px;
+    border-top: 1px solid rgba(128,128,128,0.16);
+    align-items: center;
+  }
+  .composer input {
+    flex: 1;
+    border: 1.5px solid var(--stroke);
+    border-radius: 999px;
+    padding: 9px 14px;
+    background: var(--card-strong);
+    color: var(--text);
+    outline: none;
+    font-size: 13px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    padding: 8px;
+    border-bottom: 1px solid rgba(128,128,128,0.16);
+    flex-wrap: wrap;
+  }
+  .tabs .btn { padding: 5px 10px; font-size: 11.5px; }
+
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .icon-tile {
+    padding: 6px 4px;
+    border-radius: 14px;
+    border: 2px solid transparent;
+    background: rgba(255,255,255,0.22);
+    text-align: center;
+    cursor: pointer;
+    font-size: 10.5px;
+    font-weight: 600;
+  }
+  .icon-tile.selected {
+    border-color: var(--accent);
+    background: var(--card-strong);
+  }
+  .icon-tile img {
+    width: 100%;
+    aspect-ratio: 1/1;
+    border-radius: 12px;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .round-preview-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+  }
+  .round-circle {
+    width: 136px;
+    height: 136px;
+    display: grid;
+    place-items: center;
+    font-size: 46px;
+    background: linear-gradient(135deg, #38bdf8, #3b82f6 52%, #a855f7);
+    color: #fff;
+    border: 4px solid #38bdf8;
+    border-radius: 50%;
+    transition: all .22s ease;
+    box-shadow: 0 0 24px rgba(56,189,248,0.45);
+  }
+  .round-circle.squircle { border-radius: 28%; }
+  .round-circle.square { border-radius: 18px; }
+  .round-circle.diamond { border-radius: 18px; transform: rotate(45deg) scale(0.8); }
+  .round-circle.diamond span { transform: rotate(-45deg); }
+  .round-circle.heart { border-radius: 50% 50% 42% 42%; clip-path: polygon(50% 94%, 10% 56%, 8% 30%, 26% 12%, 44% 18%, 50% 28%, 56% 18%, 74% 12%, 92% 30%, 90% 56%); }
+
+  .sfx-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+  }
+
+  .plugin-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: 14px;
+    background: var(--card-strong);
+    border: 1px solid var(--stroke);
+  }
+
+  .iphone-bar {
+    display: none;
+    justify-content: space-around;
+    padding: 8px 4px 2px 4px;
+    border-top: 1px solid rgba(128,128,128,0.18);
+  }
+  .app-frame.iphone .iphone-bar { display: flex; }
+
+  @media (max-width: 960px) {
+    .app-frame { grid-template-columns: 1fr; }
+    .col-side, .col-right { display: none; }
+    .iphone-bar { display: flex; }
+  }
+</style>
+</head>
+<body data-style="frutiger_aero">
+<div class="shell">
+  <header class="topbar glass">
+    <div class="brand">
+      <img id="brandIcon" src="/assets/icons/frutiger_aero/aero_blue.png" alt="Glasgram" onerror="this.src='../assets/icons/frutiger_aero/aero_blue.png'" />
+      <span>Glasgram</span>
+      <span class="muted" style="font-weight:600">v2.0 · Rust</span>
+    </div>
+
+    <div class="seg" id="styleBtns">
+      <button class="btn active" data-style="frutiger_aero">Frutiger Aero</button>
+      <button class="btn" data-style="liquid_glass_3">Жидкое стекло 3</button>
+      <button class="btn" data-style="material_3">MD3</button>
+    </div>
+
+    <div class="seg">
+      <button class="btn active" id="modePcBtn">🖥️ ПК</button>
+      <button class="btn" id="modeIphoneBtn">📱 iPhone</button>
+    </div>
+  </header>
+
+  <div class="stage-wrap">
+    <div class="app-frame" id="appFrame">
+      <!-- Left: Chats -->
+      <aside class="col glass col-side">
+        <div class="col-head">
+          <span>Чаты</span>
+          <span class="muted" id="ghostPill">Ghost: ВЫКЛ</span>
+        </div>
+        <div class="scroll" id="chatList"></div>
+      </aside>
+
+      <!-- Center: Active chat -->
+      <main class="col glass col-main">
+        <div class="island"></div>
+        <div class="col-head">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="avatar" style="width:34px;height:34px;background:#0a66d6;">
+              <img id="chatHeaderAvatar" src="/assets/icons/frutiger_aero/aero_blue.png" onerror="this.src='../assets/icons/frutiger_aero/aero_blue.png'" alt="" />
+            </div>
+            <div>
+              <div style="font-size:14px;">Glasgram Community <img id="headerBadge" class="badge-mini" src="/assets/branding/glasgram_badge.png" onerror="this.src='../assets/branding/glasgram_badge.png'" alt="" /></div>
+              <div class="muted" id="activeStyleLabel">Стиль: Frutiger Aero</div>
+            </div>
+          </div>
+          <button class="btn" id="ghostToggleTop">👻 Призрак</button>
+        </div>
+
+        <div class="scroll" id="messages">
+          <div class="bubble">
+            Добро пожаловать в <b>Glasgram v2.0 на Rust</b>! 🫧<br />
+            Попробуй команды плагинов прямо здесь: <code>.aero привет</code>, <code>.mock привет</code>, <code>.small glasgram</code>, <code>.vapor glass</code>, <code>.flip hello</code>.
+          </div>
+          <div class="bubble me">
+            Переключил синюю иконку на яркий синий Frutiger Aero и добавил классическую иконку Telegram!
+          </div>
+          <div class="bubble">
+            Справа (или на вкладках в режиме iPhone): выбор значка, эффекты на кружки, панель звуков для ГС (живой звук!), приватность и плагины.
+          </div>
+        </div>
+
+        <div class="composer">
+          <button class="btn" id="quickSfxBtn" title="Звук Aero Chime">💧</button>
+          <input id="msgInput" placeholder="Напиши сообщение или .aero / .mock / .small / .vapor / .flip ..." />
+          <button class="btn active" id="sendBtn">Отправить</button>
+        </div>
+
+        <div class="iphone-bar">
+          <button class="btn active" data-mob="chat">Чаты</button>
+          <button class="btn" data-mob="icons">Значки</button>
+          <button class="btn" data-mob="round">Кружки</button>
+          <button class="btn" data-mob="sfx">ГС</button>
+          <button class="btn" data-mob="plugins">Плагины</button>
+        </div>
+      </main>
+
+      <!-- Right: Studio Panel (Icons / Round FX / Soundboard / Plugins / Privacy) -->
+      <aside class="col glass col-right" id="rightPanel">
+        <div class="tabs" id="panelTabs">
+          <button class="btn active" data-tab="icons">Значки</button>
+          <button class="btn" data-tab="round">Кружки</button>
+          <button class="btn" data-tab="sfx">Звуки ГС</button>
+          <button class="btn" data-tab="plugins">Плагины</button>
+        </div>
+        <div class="scroll" id="panelBody"></div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<script>
+const ICONS = [
+  { id: "tg_classic", group: "Telegram Classic", title: "Telegram", path: "assets/icons/telegram/tg_classic.png" },
+  { id: "aero_red", group: "Frutiger Aero", title: "Red", path: "assets/icons/frutiger_aero/aero_red.png" },
+  { id: "aero_blue", group: "Frutiger Aero", title: "Blue", path: "assets/icons/frutiger_aero/aero_blue.png" },
+  { id: "aero_green", group: "Frutiger Aero", title: "Green", path: "assets/icons/frutiger_aero/aero_green.png" },
+  { id: "aero_yellow", group: "Frutiger Aero", title: "Yellow", path: "assets/icons/frutiger_aero/aero_yellow.png" },
+  { id: "aero_pink", group: "Frutiger Aero", title: "Pink", path: "assets/icons/frutiger_aero/aero_pink.png" },
+  { id: "aero_purple", group: "Frutiger Aero", title: "Purple", path: "assets/icons/frutiger_aero/aero_purple.png" },
+  { id: "aero_orange", group: "Frutiger Aero", title: "Orange", path: "assets/icons/frutiger_aero/aero_orange.png" },
+  { id: "aero_teal", group: "Frutiger Aero", title: "Teal", path: "assets/icons/frutiger_aero/aero_teal.png" },
+  { id: "lg3_ice", group: "Liquid Glass 3", title: "Ice", path: "assets/icons/liquid_glass_3/lg3_ice.png" },
+  { id: "lg3_obsidian", group: "Liquid Glass 3", title: "Obsidian", path: "assets/icons/liquid_glass_3/lg3_obsidian.png" },
+  { id: "lg3_aurora", group: "Liquid Glass 3", title: "Aurora", path: "assets/icons/liquid_glass_3/lg3_aurora.png" },
+  { id: "lg3_prism", group: "Liquid Glass 3", title: "Prism", path: "assets/icons/liquid_glass_3/lg3_prism.png" },
+  { id: "md3_lavender", group: "Material Design 3", title: "Lavender", path: "assets/icons/material_3/md3_lavender.png" },
+  { id: "md3_ocean", group: "Material Design 3", title: "Ocean", path: "assets/icons/material_3/md3_ocean.png" },
+  { id: "md3_sage", group: "Material Design 3", title: "Sage", path: "assets/icons/material_3/md3_sage.png" },
+  { id: "md3_coral", group: "Material Design 3", title: "Coral", path: "assets/icons/material_3/md3_coral.png" },
+];
+
+const SFX = [
+  ["vine_boom", "💥 Бум!"],
+  ["airhorn", "📣 Горн"],
+  ["ding", "🔔 Динь!"],
+  ["bruh", "🗿 Брух"],
+  ["swoosh", "💨 Свист"],
+  ["level_up", "✨ Апгрейд"],
+  ["sad_trombone", "🎺 Фейл"],
+  ["aero_chime", "💧 Aero Chime"],
+];
+
+const FILTERS = [
+  ["none", "Без фильтра", "none"],
+  ["aero_glass", "Frutiger Aero", "saturate(1.22) brightness(1.06) hue-rotate(-6deg)"],
+  ["neon_cyber", "Неон", "contrast(1.24) saturate(1.65) hue-rotate(18deg)"],
+  ["liquid_frost", "Жидкое стекло", "brightness(1.10) contrast(0.94) saturate(1.08)"],
+  ["vhs_retro", "VHS Ретро", "sepia(0.24) contrast(1.16) saturate(1.28) hue-rotate(-14deg)"],
+  ["noir_bw", "Ч/Б Нуар", "grayscale(1) contrast(1.28)"],
+  ["warm_sunset", "Закат", "sepia(0.32) saturate(1.45) brightness(1.04)"],
+  ["sepia", "Сепия", "sepia(0.92)"],
+];
+
+const SHAPES = [
+  ["circle", "Круг"],
+  ["squircle", "Сквиркл"],
+  ["square", "Квадрат"],
+  ["diamond", "Ромб"],
+  ["heart", "Сердце"],
+];
+
+const PLUGINS = [
+  { id: "round_fx", name: "Glasgram Round FX", cmd: ".roundfx", on: true },
+  { id: "soundboard", name: "Glasgram Soundboard", cmd: ".sounds", on: true },
+  { id: "text_tools", name: "Glasgram Text Tools", cmd: ".aero / .mock / .small", on: true },
+  { id: "badge_sync", name: "Glasgram Badge Sync", cmd: ".gbadges", on: true },
+  { id: "ghost_guard", name: "Glasgram Ghost Guard", cmd: ".ghost", on: true },
+];
+
+const CHATS = [
+  { name: "Glasgram Community", msg: "Собрано на чистом Rust v2.0!", badge: true, color: "#0a66d6" },
+  { name: "Дизайн Aero", msg: "Синяя иконка теперь яркая!", badge: true, color: "#009688" },
+  { name: "Саундборд ГС", msg: "8 встроенных WAV-звуков", badge: false, color: "#7e57c2" },
+  { name: "Избранное", msg: "Анти-удаление активно", badge: true, color: "#ec407a" },
+];
+
+let selectedIcon = "aero_blue";
+let activeTab = "icons";
+let ghostOn = false;
+let roundFilter = "aero_glass";
+let roundShape = "circle";
+let ringColor = "#38bdf8";
+let mirror = false;
+let voiceFx = "Обычный";
+let audioCtx = null;
+
+function assetUrl(path) {
+  return location.protocol === "http:" || location.protocol === "https:" ? "/" + path : "../" + path;
+}
+
+function playSynth(id) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    if (id === "aero_chime") {
+      [587.33, 880, 1174.66].forEach((f, idx) => {
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "sine"; o.frequency.value = f;
+        g.gain.setValueAtTime(0.001, now + idx * 0.12);
+        g.gain.linearRampToValueAtTime(0.18, now + idx * 0.12 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.55);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now + idx * 0.12); o.stop(now + idx * 0.12 + 0.6);
+      });
+      return;
+    }
+    if (id === "vine_boom") {
+      osc.type = "sine"; osc.frequency.setValueAtTime(140, now); osc.frequency.exponentialRampToValueAtTime(38, now + 0.45);
+      gain.gain.setValueAtTime(0.32, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+    } else if (id === "ding") {
+      osc.type = "sine"; osc.frequency.setValueAtTime(1318.5, now);
+      gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+    } else if (id === "airhorn") {
+      osc.type = "sawtooth"; osc.frequency.setValueAtTime(440, now);
+      gain.gain.setValueAtTime(0.14, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+    } else if (id === "bruh") {
+      osc.type = "triangle"; osc.frequency.setValueAtTime(155, now); osc.frequency.linearRampToValueAtTime(88, now + 0.35);
+      gain.gain.setValueAtTime(0.28, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+    } else if (id === "swoosh") {
+      osc.type = "sine"; osc.frequency.setValueAtTime(220, now); osc.frequency.exponentialRampToValueAtTime(1800, now + 0.25);
+      gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+    } else if (id === "level_up") {
+      osc.type = "triangle"; osc.frequency.setValueAtTime(523, now);
+      osc.frequency.setValueAtTime(659, now + 0.1); osc.frequency.setValueAtTime(784, now + 0.2);
+      gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+    } else {
+      osc.type = "sawtooth"; osc.frequency.setValueAtTime(293, now);
+      osc.frequency.linearRampToValueAtTime(220, now + 0.65);
+      gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+    }
+    osc.start(now); osc.stop(now + 0.75);
+  } catch (e) {}
+}
+
+function renderChats() {
+  const el = document.getElementById("chatList");
+  const icon = ICONS.find(i => i.id === selectedIcon) || ICONS[2];
+  el.innerHTML = CHATS.map((c, idx) => `
+    <div class="chat-item ${idx === 0 ? "selected" : ""}">
+      <div class="avatar" style="background:${c.color}">${idx === 0 ? `<img src="${assetUrl(icon.path)}" alt="">` : c.name[0]}</div>
+      <div style="min-width:0;flex:1;">
+        <div style="font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+          ${c.name}${c.badge ? `<img class="badge-mini" src="${assetUrl("assets/branding/glasgram_badge.png")}" alt="G">` : ""}
+        </div>
+        <div class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.msg}</div>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderPanel() {
+  const body = document.getElementById("panelBody");
+  if (activeTab === "icons") {
+    const groups = [...new Set(ICONS.map(i => i.group))];
+    body.innerHTML = `<div style="font-weight:800;font-size:15px;text-align:center;">Выберите значок.</div>` +
+      groups.map(g => `
+        <div class="muted" style="font-weight:700;margin-top:4px;">${g}</div>
+        <div class="icon-grid">
+          ${ICONS.filter(i => i.group === g).map(i => `
+            <div class="icon-tile ${selectedIcon === i.id ? "selected" : ""}" onclick="pickIcon('${i.id}')">
+              <img src="${assetUrl(i.path)}" alt="${i.title}">
+              ${i.title}
+            </div>
+          `).join("")}
+        </div>
+      `).join("") +
+      `<button class="btn active" style="margin-top:8px;width:100%;" onclick="confirmIcon()">OK</button>`;
+  } else if (activeTab === "round") {
+    const fObj = FILTERS.find(f => f[0] === roundFilter) || FILTERS[0];
+    body.innerHTML = `
+      <div class="round-preview-box">
+        <div class="round-circle ${roundShape}" style="filter:${fObj[2]};border-color:${ringColor};box-shadow:0 0 22px ${ringColor}88;${mirror ? 'transform:scaleX(-1)' : ''}">
+          <span>😊</span>
+        </div>
+        <div class="muted">Фильтр: <b>${fObj[1]}</b> · Форма: <b>${SHAPES.find(s=>s[0]===roundShape)[1]}</b></div>
+      </div>
+      <div class="muted" style="font-weight:700;">Фильтры</div>
+      <div class="seg">${FILTERS.map(f => `<button class="btn ${roundFilter===f[0]?'active':''}" onclick="roundFilter='${f[0]}';renderPanel()">${f[1]}</button>`).join("")}</div>
+      <div class="muted" style="font-weight:700;margin-top:6px;">Формы</div>
+      <div class="seg">${SHAPES.map(s => `<button class="btn ${roundShape===s[0]?'active':''}" onclick="roundShape='${s[0]}';renderPanel()">${s[1]}</button>`).join("")}</div>
+      <div class="muted" style="font-weight:700;margin-top:6px;">Цвет обводки</div>
+      <div class="seg">
+        ${["#38bdf8","#0a66d6","#a855f7","#22c55e","#ec4899","#facc15","#ffffff"].map(c =>
+          `<button class="btn" style="background:${c};width:28px;height:28px;padding:0;" onclick="ringColor='${c}';renderPanel()"></button>`
+        ).join("")}
+        <button class="btn ${mirror?'active':''}" onclick="mirror=!mirror;renderPanel()">Зеркало</button>
+      </div>
+    `;
+  } else if (activeTab === "sfx") {
+    body.innerHTML = `
+      <div class="muted" style="font-weight:700;">Эффект голоса (PCM DSP)</div>
+      <div class="seg">
+        ${["Обычный","Бурундук","Бас","Робот","Эхо","Рация"].map(fx =>
+          `<button class="btn ${voiceFx===fx?'active':''}" onclick="voiceFx='${fx}';renderPanel()">${fx}</button>`
+        ).join("")}
+      </div>
+      <div class="muted" style="font-weight:700;margin-top:8px;">Панель звуков для ГС (нажми!)</div>
+      <div class="sfx-grid">
+        ${SFX.map(([id, label]) => `<button class="btn" onclick="playSynth('${id}')">${label}</button>`).join("")}
+      </div>
+    `;
+  } else {
+    body.innerHTML = `
+      <div class="muted">Собственная система плагинов <b>Glasgram</b> (чистый Rust):</div>
+      ${PLUGINS.map(p => `
+        <div class="plugin-row">
+          <div>
+            <div style="font-weight:700;font-size:13px;">${p.name}</div>
+            <div class="muted">${p.cmd}</div>
+          </div>
+          <button class="btn ${p.on?'active':''}" onclick="togglePlugin('${p.id}')">${p.on?'ВКЛ':'ВЫКЛ'}</button>
+        </div>
+      `).join("")}
+    `;
+  }
+}
+
+window.pickIcon = (id) => {
+  selectedIcon = id;
+  const icon = ICONS.find(i => i.id === id);
+  if (icon) {
+    document.getElementById("brandIcon").src = assetUrl(icon.path);
+    document.getElementById("chatHeaderAvatar").src = assetUrl(icon.path);
+  }
+  renderPanel();
+  renderChats();
+  fetch("/api/icon?id=" + encodeURIComponent(id), { method: "POST" }).catch(() => {});
+};
+
+window.confirmIcon = () => {
+  playSynth("aero_chime");
+  addBubble("Значок Glasgram обновлён: " + selectedIcon, false);
+};
+
+window.togglePlugin = (id) => {
+  const p = PLUGINS.find(x => x.id === id);
+  if (p) p.on = !p.on;
+  renderPanel();
+};
+
+function addBubble(text, me = true) {
+  const box = document.getElementById("messages");
+  const div = document.createElement("div");
+  div.className = "bubble" + (me ? " me" : "");
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+const SMALL = {a:"ᴀ",b:"ʙ",c:"ᴄ",d:"ᴅ",e:"ᴇ",f:"ꜰ",g:"ɢ",h:"ʜ",i:"ɪ",j:"ᴊ",k:"ᴋ",l:"ʟ",m:"ᴍ",n:"ɴ",o:"ᴏ",p:"ᴘ",q:"ǫ",r:"ʀ",s:"ꜱ",t:"ᴛ",u:"ᴜ",v:"ᴠ",w:"ᴡ",x:"x",y:"ʏ",z:"ᴢ"};
+const FLIP = {a:"ɐ",b:"q",c:"ɔ",d:"p",e:"ǝ",f:"ɟ",g:"ƃ",h:"ɥ",i:"ᴉ",j:"ɾ",k:"ʞ",l:"l",m:"ɯ",n:"u",o:"o",p:"d",q:"b",r:"ɹ",s:"s",t:"ʇ",u:"n",v:"ʌ",w:"ʍ",x:"x",y:"ʎ",z:"z"};
+
+function sendMessage() {
+  const inp = document.getElementById("msgInput");
+  const raw = inp.value.trim();
+  if (!raw) return;
+  let out = raw;
+  if (raw.startsWith(".aero ")) out = "°•. 🫧 " + raw.slice(6) + " 🫧 .•°";
+  else if (raw.startsWith(".small ")) out = [...raw.slice(7)].map(c => SMALL[c.toLowerCase()] || c).join("");
+  else if (raw.startsWith(".mock ")) { let u = false; out = [...raw.slice(6)].map(c => /\p{L}/u.test(c) ? ((u=!u)?c.toLowerCase():c.toUpperCase()) : c).join(""); }
+  else if (raw.startsWith(".vapor ")) out = [...raw.slice(7)].map(c => c===" "?"  ":(c.charCodeAt(0)>=33&&c.charCodeAt(0)<=126?String.fromCharCode(c.charCodeAt(0)+0xFEE0):c)).join("");
+  else if (raw.startsWith(".flip ")) out = [...raw.slice(6)].reverse().map(c => FLIP[c.toLowerCase()] || c).join("");
+  else if (raw === ".ghost") { toggleGhost(); out = "Glasgram Ghost Mode: " + (ghostOn ? "ВКЛ 👻" : "ВЫКЛ"); }
+  addBubble(out, true);
+  inp.value = "";
+}
+
+function toggleGhost() {
+  ghostOn = !ghostOn;
+  document.getElementById("ghostPill").textContent = "Ghost: " + (ghostOn ? "ВКЛ" : "ВЫКЛ");
+  document.getElementById("ghostToggleTop").classList.toggle("active", ghostOn);
+}
+
+document.getElementById("sendBtn").onclick = sendMessage;
+document.getElementById("msgInput").addEventListener("keydown", e => { if (e.key === "Enter") sendMessage(); });
+document.getElementById("quickSfxBtn").onclick = () => playSynth("aero_chime");
+document.getElementById("ghostToggleTop").onclick = toggleGhost;
+
+document.querySelectorAll("#styleBtns .btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#styleBtns .btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const st = btn.dataset.style;
+    document.body.dataset.style = st;
+    document.getElementById("activeStyleLabel").textContent = "Стиль: " + btn.textContent;
+    fetch("/api/style?id=" + encodeURIComponent(st), { method: "POST" }).catch(() => {});
+  };
+});
+
+document.querySelectorAll("#panelTabs .btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#panelTabs .btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeTab = btn.dataset.tab;
+    renderPanel();
+  };
+});
+
+document.getElementById("modePcBtn").onclick = () => {
+  document.getElementById("appFrame").classList.remove("iphone");
+  document.getElementById("modePcBtn").classList.add("active");
+  document.getElementById("modeIphoneBtn").classList.remove("active");
+};
+document.getElementById("modeIphoneBtn").onclick = () => {
+  document.getElementById("appFrame").classList.add("iphone");
+  document.getElementById("modeIphoneBtn").classList.add("active");
+  document.getElementById("modePcBtn").classList.remove("active");
+};
+
+renderChats();
+renderPanel();
+if ("serviceWorker" in navigator && (location.protocol === "http:" || location.protocol === "https:")) {
+  navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>

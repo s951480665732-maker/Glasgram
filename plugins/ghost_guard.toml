@@ -1,0 +1,6 @@
+id = "ghost_guard"
+name = "Glasgram Ghost Guard"
+version = "2.0.0"
+command = ".ghost"
+enabled = true
+description = "Режим призрака, анти-удаление и история редактирований."

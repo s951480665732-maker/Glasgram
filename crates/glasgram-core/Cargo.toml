@@ -1,0 +1,11 @@
+[package]
+name = "glasgram-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository = "https://github.com/s951480665732-maker/Glasgram"
+description = "Core pure-Rust engine for Glasgram (themes, icons, badges, round FX, voice soundboard & DSP, privacy, plugins, FFI)"
+
+[lib]
+name = "glasgram_core"
+crate-type = ["rlib", "staticlib", "cdylib"]

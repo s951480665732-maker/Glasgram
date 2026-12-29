@@ -1,73 +1,77 @@
 # Glasgram
 
-**Glasgram** — кастомный Telegram-клиент для Android на базе открытого исходного кода [exteraGram](https://github.com/exteraSquad/exteraGram) (`13.2.2`), с полной поддержкой **Python-плагинов** (`plugins-pysdk`), тремя уникальными визуальными стилями (**Frutiger Aero**, **Жидкое стекло 3**, **Material Design 3**), выбором иконок/аватарок под каждый стиль, эффектами на кружки, встроенной офлайн-панелью звуков для ГС и бейджами пользователей через GitHub JSON.
+**Glasgram** — собственный кроссплатформенный Telegram-клиент, написанный с нуля на **чистом Rust** (ноль сторонних зависимостей, только `std`), с интерфейсами для **Linux**, **ChromeOS (PWA + Crostini)**, **ПК (Windows / macOS)** и **iPhone (iOS / SwiftUI)**, а также C ABI (`staticlib` / `cdylib`) для нативной интеграции.
 
 <p align="center">
-  <img src="assets/branding/icon_showcase.png" alt="Glasgram Icon Styles Showcase" width="840">
+  <img src="assets/branding/icon_showcase.png" alt="Glasgram Icons — Telegram Classic & Custom Styles" width="840">
 </p>
 
-## ✨ Что внутри
+## ✨ Что есть в Glasgram v2.0
 
-### 1. Три стиля интерфейса и 16 иконок / аватарок
-- **Frutiger Aero** — глянцевое стекло, градиенты aqua/mint, фон в горошек, стеклянные кнопки и **8 глянцевых иконок** (Red, Navy, Green, Yellow, Pink, Purple, Orange, Teal), вдохновлённых экраном выбора значка Nintendo 3DS / Wii U (`assets/branding/glasgram_reference.png`).
-- **Жидкое стекло 3 (Liquid Glass 3)** — полупрозрачные линзы, спекулярные границы и **4 frosted-иконки** (Ice, Obsidian, Aurora, Prism).
-- **Material Design 3 (MD3)** — чистые тональные поверхности и **4 выразительные иконки** (Lavender, Ocean, Sage, Coral).
-- Выбор стиля применяется и к **иконке приложения** (16 `activity-alias`), и к **рамкам/бликам аватарок внутри чата**.
-
-### 2. Эффекты на кружки (видеосообщения)
-- 8 цветовых фильтров: `Frutiger Aero`, `Неон / Кибер`, `Жидкое стекло`, `VHS Ретро`, `Ч/Б Нуар`, `Тёплый закат`, `Сепия`.
-- 5 форм: круг, сквиркл (Aero), скруглённый квадрат, ромб, сердце.
-- Неоновая/глянцевая обводка с выбором цвета, зеркалирование фронтальной камеры, виньетка, скорость `0.5x–2.0x`.
-
-### 3. Панель звуков и эффектов для ГС
-- **8 встроенных офлайн WAV-звуков**, синтезируемых прямо при первом запуске (без внешних бинарников и проблем с авторскими правами): `Бум!`, `Горн`, `Динь!`, `Брух`, `Свист`, `Апгрейд`, `Фейл`, `Aero Chime`.
-- Импорт любых своих аудиофайлов (`MP3` / `OGG` / `WAV`).
-- PCM-эффекты голоса: `Бурундук`, `Бас / Демон`, `Робот`, `Эхо / Зал`, `Рация`.
-
-### 4. Приватность и дополнительные фишки
-- **Ghost Mode (Режим призрака)**: скрытие прочтений, «печатает...», онлайн-статуса и просмотров историй.
-- **Anti-Delete & Anti-Edit**: локальный архив удалённых и отредактированных сообщений.
-- **Сохранение исчезающих / TTL медиа**.
-- **Text Tools**: `.aero`, `.mock`, `.small`, `.vapor`, `.flip`.
-
-### 5. Бейджи пользователей Glasgram (без своего сервера)
-- Рядом с именем пользователей из [`badges/users.json`](./badges/users.json) отображается иконка **Glasgram**.
-- Подробности, как добавить свой Telegram ID — в [`badges/README.md`](./badges/README.md).
-
-### 6. Система плагинов (exteraGram Python SDK)
-- Полная совместимость с `.plugin` и `.elyx` плагинами exteraGram!
-- В папке [`plugins/`](./plugins) уже лежат 5 готовых плагинов Glasgram.
+- **Только Telegram Classic + наши иконки Glasgram (17 шт., 512×512)**
+  - **Telegram Classic** — классический синий самолётик.
+  - **Frutiger Aero (8)** — `Red`, **яркий глянцевый `Blue`** (не серый!), `Green`, `Yellow`, `Pink`, `Purple`, `Orange`, `Teal`.
+  - **Liquid Glass 3 (4)** — `Ice`, `Obsidian`, `Aurora`, `Prism`.
+  - **Material Design 3 (4)** — `Lavender`, `Ocean`, `Sage`, `Coral`.
+- **Три стиля интерфейса:** **Frutiger Aero**, **Жидкое стекло 3**, **Material Design 3**.
+- **ПК (Linux / Windows / macOS) + ChromeOS + iPhone (iOS):**
+  - `ui/index.html` — адаптивный стеклянный интерфейс с переключателем **🖥️ ПК / 📱 iPhone**, плюс `ui/manifest.webmanifest` и `ui/sw.js` для установки **PWA на ChromeOS и iPhone**.
+  - `platforms/chromeos/` — инструкция для **ChromeOS** (PWA в один клик + Crostini Linux).
+  - `platforms/ios/` — нативный каркас **SwiftUI** (`Package.swift`, `GlasgramApp.swift`, `GlasgramBridge.h` под `libglasgram_core.a`).
+  - `platforms/linux/` — `.desktop`-ярлык и `install.sh` для установки на Linux в `~/.local`.
+- **Эффекты на кружки (видеосообщения):** 8 фильтров, 5 форм (круг, сквиркл, квадрат, ромб, сердце), цветная неоновая/глянцевая обводка, зеркало, виньетка.
+- **Панель звуков для ГС (офлайн):** процедурный Rust WAV-синтезатор на 8 звуков (`Бум!`, `Горн`, `Динь!`, `Брух`, `Свист`, `Апгрейд`, `Фейл`, `Aero Chime`) + PCM DSP эффекты голоса (`Бурундук`, `Бас`, `Робот`, `Эхо`, `Рация`).
+- **Приватность:** Ghost Mode (скрытие прочтения, «печатает...», онлайна, историй) + Anti-Delete / Anti-Edit архив.
+- **Бейджи пользователей Glasgram:** GitHub-реестр [`badges/users.json`](./badges/users.json) (без своего сервера).
+- **Собственная система плагинов Glasgram:** нативный менеджер в Rust (`crates/glasgram-core/src/plugins.rs`) + манифесты [`plugins/*.toml`](./plugins).
 
 ---
 
-## 🛠️ Сборка APK через GitHub Actions
+## 🚀 Быстрый запуск на Linux / Windows / macOS
 
-1. Получи **свои** `APP_ID` и `APP_HASH` на <https://core.telegram.org/api/obtaining_api_id>.
-   *(Чужие ключи exteraGram не используются и не хранятся в репозитории.)*
-2. Открой в этом репозитории **Settings → Secrets and variables → Actions** и добавь секреты:
-   - `TELEGRAM_APP_ID` *(обязательно)*
-   - `TELEGRAM_APP_HASH` *(обязательно)*
-   - `MAPS_V2_API` *(опционально)*
-   - `SIGNING_KEYSTORE_BASE64`, `SIGNING_KEY_ALIAS`, `SIGNING_KEY_PASSWORD`, `SIGNING_KEY_STORE_PASSWORD` *(опционально — если не указаны, для сборки создаётся временный debug keystore)*
-3. Перейди во вкладку **Actions → Build Glasgram APK → Run workflow** и выбери вариант (`fullArm64Debug`, `fullAfatRelease`, или `liteArm64Release`).
-4. Готовый APK появится в **Artifacts** (или в **Releases**, если пушнуть тег `v1.0.0`).
+```bash
+# 1. Тесты Rust-ядра
+cargo test --workspace
+
+# 2. Сборка release-версии (glasgram-core + glasgram-server + glasgram-cli)
+cargo build --workspace --release
+
+# 3. Запуск сервера с интерфейсом ПК и iPhone
+./target/release/glasgram-server
+# Открой http://127.0.0.1:8787
+```
+
+### Установка на Linux
+
+```bash
+bash platforms/linux/install.sh
+```
+
+### Генерация WAV-звуков саундборда через CLI
+
+```bash
+./target/release/glasgram-cli info
+./target/release/glasgram-cli sfx ./sfx_out
+./target/release/glasgram-cli transform aero "Привет Glasgram"
+```
 
 ---
 
-## 📂 Структура репозитория
+## 📂 Структура проекта
 
-- `overlay/` — Kotlin-код Glasgram (`app.glasgram.*`) и строковые ресурсы (`en`, `ru`, `uk`).
-- `assets/` — 16 сгенерированных иконок (`512x512`), бейдж, витрина и референс.
-- `badges/` — GitHub-реестр пользователей Glasgram (`users.json`).
-- `plugins/` — 5 готовых Python-плагинов под `exteraGram` SDK.
-- `scripts/` — генератор иконок, инъектор оверлея для `exteraGram 13.2.2`, валидатор CI.
-- `.github/workflows/` — `validate.yml` (автопроверка на каждый push) и `build-glasgram.yml` (сборка APK).
+- `crates/glasgram-core/` — ядро на чистом Rust (`rlib`, `staticlib` для iOS, `cdylib` для Android/PC) + C FFI.
+- `crates/glasgram-server/` — встроенный HTTP-сервер на чистом `std::net` для интерфейса ПК и iPhone.
+- `crates/glasgram-cli/` — консольная утилита для иконок, WAV-звуков, плагинов и текстовых эффектов.
+- `ui/index.html` — стеклянный адаптивный интерфейс (ПК 3-колонки + iPhone с Dynamic Island и нижним таб-баром).
+- `platforms/linux/` — `.desktop` и `install.sh` для Linux.
+- `platforms/ios/` — SwiftUI-интерфейс и C-bridge для iPhone.
+- `assets/icons/` — Telegram Classic + 16 иконок Glasgram.
+- `badges/` — JSON-реестр бейджей пользователей Glasgram.
+- `plugins/` — 5 встроенных плагин-манифестов Glasgram.
+- `scripts/check_no_upstream.py` — автоматическая проверка чистоты кода и брендинга Glasgram.
 
 ---
 
-## 📄 Лицензия и Attribution
+## 📄 Лицензия
 
-**Glasgram is based on [exteraGram](https://github.com/exteraSquad/exteraGram) and [Telegram for Android](https://github.com/DrKLO/Telegram).**
-Glasgram is an independent modified version and is not affiliated with or endorsed by exteraGram authors.
-
-Распространяется под лицензией [GNU GPL v3.0 or later](./LICENSE) с соблюдением дополнительных условий [ADDITIONAL_TERMS.md](./ADDITIONAL_TERMS.md).
+Распространяется под лицензией [GNU GPL v3.0 or later](./LICENSE).

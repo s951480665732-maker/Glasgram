@@ -1,19 +1,12 @@
-# Glasgram Python Plugins (`exteraGram` SDK Compatible)
+# Glasgram Native Plugins (Pure Rust)
 
-Glasgram inherits exteraGram's full Python plugin engine (`plugins-pysdk` / Chaquopy) — so every `.plugin` and `.elyx` plugin for exteraGram works out of the box!
+Glasgram has its **own built-in plugin system** inside `crates/glasgram-core/src/plugins.rs`.
+Each plugin is declared by a `.toml` manifest in this folder.
 
-## Included Official Glasgram Plugins
-
-| File | Description |
-| --- | --- |
-| [`glasgram_round_fx.plugin`](./glasgram_round_fx.plugin) | Quick commands & settings to switch video message (кружки) filters, shapes, borders, and speed |
-| [`glasgram_soundboard.plugin`](./glasgram_soundboard.plugin) | Voice message (ГС) FX preset switcher & instant soundboard triggers |
-| [`glasgram_text_tools.plugin`](./glasgram_text_tools.plugin) | Outgoing message commands: `.aero`, `.mock`, `.small`, `.vapor`, `.flip` |
-| [`glasgram_badge_sync.plugin`](./glasgram_badge_sync.plugin) | Sync & inspect the GitHub-hosted Glasgram user badge registry (`badges/users.json`) |
-| [`glasgram_ghost_guard.plugin`](./glasgram_ghost_guard.plugin) | Quick Ghost Mode, Anti-Delete, and Anti-Edit controls |
-
-## How to install
-
-1. Open **Glasgram → Settings → exteraGram / Glasgram → Plugins**.
-2. Send any `.plugin` file to Saved Messages and tap **Install Plugin**.
-3. Enable the plugin and configure its options right in the native settings UI.
+| Manifest | Command | Purpose |
+| --- | --- | --- |
+| [`round_fx.toml`](./round_fx.toml) | `.roundfx` | Filters, shapes, glow ring, mirror, vignette, and speed for round videos |
+| [`soundboard.toml`](./soundboard.toml) | `.sounds` | 8 procedural WAV SFX pads + PCM voice FX DSP presets |
+| [`text_tools.toml`](./text_tools.toml) | `.aero`, `.mock`, `.small`, `.vapor`, `.flip` | Text style formatters |
+| [`badge_sync.toml`](./badge_sync.toml) | `.gbadges` | GitHub JSON badge registry (`badges/users.json`) |
+| [`ghost_guard.toml`](./ghost_guard.toml) | `.ghost` | Ghost Mode, Anti-Delete, Anti-Edit |

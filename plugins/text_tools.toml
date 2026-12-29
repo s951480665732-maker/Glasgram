@@ -1,0 +1,6 @@
+id = "text_tools"
+name = "Glasgram Text Tools"
+version = "2.0.0"
+command = ".aero"
+enabled = true
+description = "Форматирование текста командами .aero, .mock, .small, .vapor, .flip."

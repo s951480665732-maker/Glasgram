@@ -1,0 +1,22 @@
+{
+  "name": "Glasgram",
+  "short_name": "Glasgram",
+  "description": "Glasgram — собственный Telegram-клиент на Rust (Frutiger Aero, Жидкое стекло 3, MD3) для ПК, Linux, ChromeOS и iPhone.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#d9ffee",
+  "theme_color": "#0a66d6",
+  "icons": [
+    {
+      "src": "/assets/icons/frutiger_aero/aero_blue.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/icons/telegram/tg_classic.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "project": "Glasgram",
-  "updated_at": "2026-12-25",
-  "default_badge_icon": "aero_navy",
+  "updated_at": "2026-12-29",
+  "default_badge_icon": "aero_blue",
   "roles": {
     "creator": {
       "label": "Glasgram Creator",
-      "accent": "#0EA5E9",
+      "accent": "#0A66D6",
       "glow": true
     },
     "developer": {
@@ -29,7 +29,7 @@
     {
       "id": 0,
       "role": "creator",
-      "badge_icon": "aero_navy",
+      "badge_icon": "aero_blue",
       "note": "Replace 0 with your real Telegram user ID (get it from @userinfobot)"
     }
   ],

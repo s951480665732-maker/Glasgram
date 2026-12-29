@@ -1,0 +1,6 @@
+id = "soundboard"
+name = "Glasgram Soundboard"
+version = "2.0.0"
+command = ".sounds"
+enabled = true
+description = "Встроенная офлайн-панель из 8 WAV-звуков и PCM DSP эффекты голоса."

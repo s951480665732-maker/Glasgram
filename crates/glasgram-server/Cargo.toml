@@ -1,0 +1,10 @@
+[package]
+name = "glasgram-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository = "https://github.com/s951480665732-maker/Glasgram"
+description = "Lightweight pure-Rust HTTP server serving the Glasgram PC & iPhone glass interface + REST API"
+
+[dependencies]
+glasgram-core = { path = "../glasgram-core" }

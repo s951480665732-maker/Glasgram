@@ -1,0 +1,10 @@
+[package]
+name = "glasgram-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository = "https://github.com/s951480665732-maker/Glasgram"
+description = "Command-line utility for Glasgram Rust core (icons, soundboard WAV generator, plugins, text tools)"
+
+[dependencies]
+glasgram-core = { path = "../glasgram-core" }

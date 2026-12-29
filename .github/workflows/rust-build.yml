@@ -1,0 +1,92 @@
+name: Build Glasgram (Rust)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check-brand:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify clean standalone Glasgram branding
+        run: python3 scripts/check_no_upstream.py
+
+  build:
+    needs: check-brand
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: glasgram-linux-x64
+            ext: ""
+          - os: windows-latest
+            artifact: glasgram-windows-x64
+            ext: ".exe"
+          - os: macos-latest
+            artifact: glasgram-macos
+            ext: ""
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run Rust unit tests
+        run: cargo test --workspace
+
+      - name: Build release workspace
+        run: cargo build --workspace --release
+
+      - name: Package binaries & assets
+        shell: bash
+        run: |
+          mkdir -p dist/${{ matrix.artifact }}
+          cp target/release/glasgram-server${{ matrix.ext }} dist/${{ matrix.artifact }}/
+          cp target/release/glasgram-cli${{ matrix.ext }} dist/${{ matrix.artifact }}/
+          cp -R ui assets badges plugins dist/${{ matrix.artifact }}/
+          if [ "${{ matrix.os }}" = "ubuntu-latest" ]; then
+            cp -R platforms/linux dist/${{ matrix.artifact }}/
+            cp -R platforms/chromeos dist/${{ matrix.artifact }}/
+          fi
+          if [ "${{ matrix.os }}" = "macos-latest" ]; then
+            cp -R platforms/ios dist/${{ matrix.artifact }}/
+          fi
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/${{ matrix.artifact }}
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Archive platform bundles
+        run: |
+          mkdir -p release_files
+          for dir in artifacts/*; do
+            name=$(basename "$dir")
+            tar -czf "release_files/${name}.tar.gz" -C artifacts "$name"
+          done
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release_files/*.tar.gz
+          generate_release_notes: true

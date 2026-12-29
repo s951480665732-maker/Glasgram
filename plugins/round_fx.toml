@@ -1,0 +1,6 @@
+id = "round_fx"
+name = "Glasgram Round FX"
+version = "2.0.0"
+command = ".roundfx"
+enabled = true
+description = "Фильтры, формы, неоновая обводка, зеркало и скорость для кружков."

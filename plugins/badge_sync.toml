@@ -1,0 +1,6 @@
+id = "badge_sync"
+name = "Glasgram Badge Sync"
+version = "2.0.0"
+command = ".gbadges"
+enabled = true
+description = "Загрузка бейджей пользователей Glasgram из badges/users.json на GitHub."
