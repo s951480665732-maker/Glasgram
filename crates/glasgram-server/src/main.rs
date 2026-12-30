@@ -22,26 +22,87 @@ struct AppState {
 }
 
 fn main() {
+    let args: Vec<String> = env::args().collect();
+    let open_browser = args.iter().any(|a| a == "--open");
+
     let port: u16 = env::var("GLASGRAM_PORT")
         .ok()
         .and_then(|s| s.parse().ok())
         .unwrap_or(8787);
     let addr = format!("127.0.0.1:{port}");
-    let root = env::current_dir().unwrap_or_else(|_| PathBuf::from("."));
+    let url = format!("http://{addr}");
+    let root = resolve_root();
 
     let state = Arc::new(Mutex::new(AppState {
         config: GlasgramConfig::default(),
         plugins: PluginManager::with_defaults(),
-        root,
+        root: root.clone(),
     }));
 
     let listener = TcpListener::bind(&addr).expect("failed to bind TCP listener");
-    println!("Glasgram v{} PC & iPhone server listening on http://{addr}", glasgram_core::VERSION);
+    println!(
+        "Glasgram v{} PC & iPhone server listening on {url} (assets root: {})",
+        glasgram_core::VERSION,
+        root.display()
+    );
+
+    if open_browser {
+        let open_url = url.clone();
+        thread::spawn(move || {
+            thread::sleep(std::time::Duration::from_millis(250));
+            launch_browser(&open_url);
+        });
+    }
 
     for stream in listener.incoming().flatten() {
         let st = Arc::clone(&state);
         thread::spawn(move || handle_client(stream, st));
     }
+}
+
+fn resolve_root() -> PathBuf {
+    if let Ok(custom) = env::var("GLASGRAM_ROOT") {
+        let p = PathBuf::from(custom);
+        if p.join("ui").join("index.html").is_file() {
+            return p;
+        }
+    }
+    if let Ok(exe) = env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            if dir.join("ui").join("index.html").is_file() {
+                return dir.to_path_buf();
+            }
+            if let Some(share) = dir.parent().map(|p| p.join("share").join("glasgram")) {
+                if share.join("ui").join("index.html").is_file() {
+                    return share;
+                }
+            }
+        }
+    }
+    if let Ok(xdg_data) = env::var("XDG_DATA_HOME") {
+        let p = PathBuf::from(xdg_data).join("glasgram");
+        if p.join("ui").join("index.html").is_file() {
+            return p;
+        }
+    }
+    if let Ok(home) = env::var("HOME") {
+        let p = PathBuf::from(home).join(".local").join("share").join("glasgram");
+        if p.join("ui").join("index.html").is_file() {
+            return p;
+        }
+    }
+    env::current_dir().unwrap_or_else(|_| PathBuf::from("."))
+}
+
+fn launch_browser(url: &str) {
+    #[cfg(target_os = "linux")]
+    let _ = std::process::Command::new("xdg-open").arg(url).spawn();
+    #[cfg(target_os = "macos")]
+    let _ = std::process::Command::new("open").arg(url).spawn();
+    #[cfg(target_os = "windows")]
+    let _ = std::process::Command::new("cmd")
+        .args(["/C", "start", "", url])
+        .spawn();
 }
 
 fn handle_client(mut stream: TcpStream, state: Arc<Mutex<AppState>>) {
@@ -110,19 +171,23 @@ fn handle_client(mut stream: TcpStream, state: Arc<Mutex<AppState>>) {
             write_response(&mut stream, "200 OK", "application/json; charset=utf-8", json.as_bytes());
         }
         ("GET", p) if p.starts_with("/api/sfx/") => {
-            let id = p.trim_start_matches("/api/sfx/").trim_end_matches(".wav");
+            let raw = p.trim_start_matches("/api/sfx/");
+            let id = raw.strip_suffix(".wav").unwrap_or(raw);
             match voice::synthesize_sfx_wav(id) {
                 Some(wav) => write_response(&mut stream, "200 OK", "audio/wav", &wav),
                 None => write_response(&mut stream, "404 Not Found", "text/plain", b"unknown sfx"),
             }
         }
         ("GET", p) if p.starts_with("/assets/") => {
-            if p.contains("..") {
+            let rel = p.trim_start_matches('/');
+            let rel_path = std::path::Path::new(rel);
+            let is_safe = rel_path.components().all(|c| matches!(c, std::path::Component::Normal(_)));
+            if !is_safe {
                 write_response(&mut stream, "400 Bad Request", "text/plain", b"invalid path");
                 return;
             }
             let root = state.lock().unwrap().root.clone();
-            let file_path = root.join(p.trim_start_matches('/'));
+            let file_path = root.join(rel_path);
             match fs::read(&file_path) {
                 Ok(bytes) => {
                     let mime = if p.ends_with(".png") { "image/png" } else { "application/octet-stream" };

@@ -400,13 +400,24 @@
     justify-content: space-around;
     padding: 8px 4px 2px 4px;
     border-top: 1px solid rgba(128,128,128,0.18);
+    flex-shrink: 0;
   }
   .app-frame.iphone .iphone-bar { display: flex; }
+  .app-frame.iphone.show-panel .col-main { display: none; }
+  .app-frame.iphone.show-panel .col-right { display: flex; }
+  .app-frame.iphone.show-panel .iphone-bar-panel { display: flex; }
+  .iphone-bar-panel { display: none; }
 
   @media (max-width: 960px) {
+    .shell { padding: 6px; gap: 6px; }
+    .topbar { padding: 8px 10px; gap: 6px; }
     .app-frame { grid-template-columns: 1fr; }
     .col-side, .col-right { display: none; }
     .iphone-bar { display: flex; }
+    .app-frame.show-panel .col-main { display: none; }
+    .app-frame.show-panel .col-right { display: flex; }
+    .app-frame.show-panel .iphone-bar-panel { display: flex; }
+    #modeSwitcher { display: none; }
   }
 </style>
 </head>
@@ -425,7 +436,7 @@
       <button class="btn" data-style="material_3">MD3</button>
     </div>
 
-    <div class="seg">
+    <div class="seg" id="modeSwitcher">
       <button class="btn active" id="modePcBtn">🖥️ ПК</button>
       <button class="btn" id="modeIphoneBtn">📱 iPhone</button>
     </div>
@@ -495,6 +506,13 @@
           <button class="btn" data-tab="plugins">Плагины</button>
         </div>
         <div class="scroll" id="panelBody"></div>
+        <div class="iphone-bar iphone-bar-panel">
+          <button class="btn" data-mob="chat">Чаты</button>
+          <button class="btn" data-mob="icons">Значки</button>
+          <button class="btn" data-mob="round">Кружки</button>
+          <button class="btn" data-mob="sfx">ГС</button>
+          <button class="btn" data-mob="plugins">Плагины</button>
+        </div>
       </aside>
     </div>
   </div>
@@ -720,11 +738,16 @@ window.pickIcon = (id) => {
   }
   renderPanel();
   renderChats();
-  fetch("/api/icon?id=" + encodeURIComponent(id), { method: "POST" }).catch(() => {});
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    fetch("/api/icon?id=" + encodeURIComponent(id), { method: "POST" }).catch(() => {});
+  }
 };
 
 window.confirmIcon = () => {
   playSynth("aero_chime");
+  if (window.GlasgramAndroid && typeof window.GlasgramAndroid.setLauncherIcon === "function") {
+    window.GlasgramAndroid.setLauncherIcon(selectedIcon);
+  }
   addBubble("Значок Glasgram обновлён: " + selectedIcon, false);
 };
 
@@ -746,16 +769,28 @@ function addBubble(text, me = true) {
 const SMALL = {a:"ᴀ",b:"ʙ",c:"ᴄ",d:"ᴅ",e:"ᴇ",f:"ꜰ",g:"ɢ",h:"ʜ",i:"ɪ",j:"ᴊ",k:"ᴋ",l:"ʟ",m:"ᴍ",n:"ɴ",o:"ᴏ",p:"ᴘ",q:"ǫ",r:"ʀ",s:"ꜱ",t:"ᴛ",u:"ᴜ",v:"ᴠ",w:"ᴡ",x:"x",y:"ʏ",z:"ᴢ"};
 const FLIP = {a:"ɐ",b:"q",c:"ɔ",d:"p",e:"ǝ",f:"ɟ",g:"ƃ",h:"ɥ",i:"ᴉ",j:"ɾ",k:"ʞ",l:"l",m:"ɯ",n:"u",o:"o",p:"d",q:"b",r:"ɹ",s:"s",t:"ʇ",u:"n",v:"ʌ",w:"ʍ",x:"x",y:"ʎ",z:"z"};
 
+function runTransform(mode, text) {
+  if (window.GlasgramAndroid && typeof window.GlasgramAndroid.transformText === "function" && window.GlasgramAndroid.isNativeCoreLoaded()) {
+    return window.GlasgramAndroid.transformText(mode, text);
+  }
+  if (mode === "aero") return "°•. 🫧 " + text + " 🫧 .•°";
+  if (mode === "small") return [...text].map(c => SMALL[c.toLowerCase()] || c).join("");
+  if (mode === "mock") { let u = false; return [...text].map(c => /\p{L}/u.test(c) ? ((u=!u)?c.toLowerCase():c.toUpperCase()) : c).join(""); }
+  if (mode === "vapor") return [...text].map(c => c===" "?"  ":(c.charCodeAt(0)>=33&&c.charCodeAt(0)<=126?String.fromCharCode(c.charCodeAt(0)+0xFEE0):c)).join("");
+  if (mode === "flip") return [...text].reverse().map(c => FLIP[c.toLowerCase()] || c).join("");
+  return text;
+}
+
 function sendMessage() {
   const inp = document.getElementById("msgInput");
   const raw = inp.value.trim();
   if (!raw) return;
   let out = raw;
-  if (raw.startsWith(".aero ")) out = "°•. 🫧 " + raw.slice(6) + " 🫧 .•°";
-  else if (raw.startsWith(".small ")) out = [...raw.slice(7)].map(c => SMALL[c.toLowerCase()] || c).join("");
-  else if (raw.startsWith(".mock ")) { let u = false; out = [...raw.slice(6)].map(c => /\p{L}/u.test(c) ? ((u=!u)?c.toLowerCase():c.toUpperCase()) : c).join(""); }
-  else if (raw.startsWith(".vapor ")) out = [...raw.slice(7)].map(c => c===" "?"  ":(c.charCodeAt(0)>=33&&c.charCodeAt(0)<=126?String.fromCharCode(c.charCodeAt(0)+0xFEE0):c)).join("");
-  else if (raw.startsWith(".flip ")) out = [...raw.slice(6)].reverse().map(c => FLIP[c.toLowerCase()] || c).join("");
+  if (raw.startsWith(".aero ")) out = runTransform("aero", raw.slice(6));
+  else if (raw.startsWith(".small ")) out = runTransform("small", raw.slice(7));
+  else if (raw.startsWith(".mock ")) out = runTransform("mock", raw.slice(6));
+  else if (raw.startsWith(".vapor ")) out = runTransform("vapor", raw.slice(7));
+  else if (raw.startsWith(".flip ")) out = runTransform("flip", raw.slice(6));
   else if (raw === ".ghost") { toggleGhost(); out = "Glasgram Ghost Mode: " + (ghostOn ? "ВКЛ 👻" : "ВЫКЛ"); }
   addBubble(out, true);
   inp.value = "";
@@ -767,20 +802,42 @@ function toggleGhost() {
   document.getElementById("ghostToggleTop").classList.toggle("active", ghostOn);
 }
 
+function applyStyle(st, persist = true) {
+  document.body.dataset.style = st;
+  document.querySelectorAll("#styleBtns .btn").forEach(b => {
+    const match = b.dataset.style === st;
+    b.classList.toggle("active", match);
+    if (match) document.getElementById("activeStyleLabel").textContent = "Стиль: " + b.textContent;
+  });
+  if (!persist) return;
+  if (window.GlasgramAndroid && typeof window.GlasgramAndroid.setStyle === "function") {
+    window.GlasgramAndroid.setStyle(st);
+  }
+  if (location.protocol === "http:" || location.protocol === "https:") {
+    fetch("/api/style?id=" + encodeURIComponent(st), { method: "POST" }).catch(() => {});
+  }
+}
+
+function switchMobileView(target) {
+  const frame = document.getElementById("appFrame");
+  document.querySelectorAll("[data-mob]").forEach(b => b.classList.toggle("active", b.dataset.mob === target));
+  if (target === "chat") {
+    frame.classList.remove("show-panel");
+    return;
+  }
+  activeTab = target;
+  document.querySelectorAll("#panelTabs .btn").forEach(b => b.classList.toggle("active", b.dataset.tab === target));
+  frame.classList.add("show-panel");
+  renderPanel();
+}
+
 document.getElementById("sendBtn").onclick = sendMessage;
 document.getElementById("msgInput").addEventListener("keydown", e => { if (e.key === "Enter") sendMessage(); });
 document.getElementById("quickSfxBtn").onclick = () => playSynth("aero_chime");
 document.getElementById("ghostToggleTop").onclick = toggleGhost;
 
 document.querySelectorAll("#styleBtns .btn").forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll("#styleBtns .btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    const st = btn.dataset.style;
-    document.body.dataset.style = st;
-    document.getElementById("activeStyleLabel").textContent = "Стиль: " + btn.textContent;
-    fetch("/api/style?id=" + encodeURIComponent(st), { method: "POST" }).catch(() => {});
-  };
+  btn.onclick = () => applyStyle(btn.dataset.style, true);
 });
 
 document.querySelectorAll("#panelTabs .btn").forEach(btn => {
@@ -792,8 +849,12 @@ document.querySelectorAll("#panelTabs .btn").forEach(btn => {
   };
 });
 
+document.querySelectorAll("[data-mob]").forEach(btn => {
+  btn.onclick = () => switchMobileView(btn.dataset.mob);
+});
+
 document.getElementById("modePcBtn").onclick = () => {
-  document.getElementById("appFrame").classList.remove("iphone");
+  document.getElementById("appFrame").classList.remove("iphone", "show-panel");
   document.getElementById("modePcBtn").classList.add("active");
   document.getElementById("modeIphoneBtn").classList.remove("active");
 };
@@ -802,6 +863,20 @@ document.getElementById("modeIphoneBtn").onclick = () => {
   document.getElementById("modeIphoneBtn").classList.add("active");
   document.getElementById("modePcBtn").classList.remove("active");
 };
+
+if (window.GlasgramAndroid) {
+  try {
+    const savedIcon = window.GlasgramAndroid.getIcon();
+    if (savedIcon && ICONS.some(i => i.id === savedIcon)) {
+      selectedIcon = savedIcon;
+      const ic = ICONS.find(i => i.id === savedIcon);
+      document.getElementById("brandIcon").src = assetUrl(ic.path);
+      document.getElementById("chatHeaderAvatar").src = assetUrl(ic.path);
+    }
+    const savedStyle = window.GlasgramAndroid.getStyle();
+    if (savedStyle) applyStyle(savedStyle, false);
+  } catch (e) {}
+}
 
 renderChats();
 renderPanel();
