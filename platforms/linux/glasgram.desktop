@@ -2,7 +2,7 @@
 Type=Application
 Name=Glasgram
 Comment=Glasgram — custom Telegram client UI in pure Rust (Frutiger Aero / Liquid Glass 3 / MD3)
-Exec=glasgram-server
+Exec=glasgram-server --open
 Icon=glasgram
 Terminal=false
 Categories=Network;InstantMessaging;Chat;
